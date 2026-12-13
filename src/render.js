@@ -363,7 +363,8 @@ export class Studio {
     this.projected = viewAngle(triplet, cam);
     if (!mark) return;
     const [A, B, C] = triplet.map(xy);
-    const base = Math.atan2(A[1] - B[1], A[0] - B[0]) + Math.PI;
+    const base =
+      Math.atan2(A[1] - B[1], A[0] - B[0]) + (metric === 4 ? 0 : Math.PI);
     const dest = Math.atan2(C[1] - B[1], C[0] - B[0]);
     const delta = Math.atan2(Math.sin(dest - base), Math.cos(dest - base));
     const radius = clamp(scale * 0.138, 15, 46);
@@ -387,6 +388,8 @@ export class Studio {
     g.setLineDash([]);
     line([A, B, C], colour(accent, 0.88), 1.6);
     for (const [i, m, l] of [
+      [5, 4, true],
+      [11, 4, false],
       [4, 0, true],
       [10, 0, false],
       [7, 1, true],

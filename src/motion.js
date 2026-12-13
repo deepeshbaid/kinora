@@ -54,6 +54,7 @@ export const measures = [
   "Elbow bend",
   "Hip angle",
   "Arm elevation",
+  "Ankle angle",
 ];
 export function points(pose, metric = 0, left = false) {
   const j = pose.joints,
@@ -65,12 +66,20 @@ export function points(pose, metric = 0, left = false) {
       return [j[k + 3], j[k + 4], j[k + 5]];
     case 2:
       return [j[k + 3], j[k], j[k + 1]];
+    case 4:
+      return [
+        j[k + 1],
+        j[k + 2],
+        new V(0, 0, 0.13).applyQuaternion(pose.q[k + 2]).add(j[k + 2]),
+      ];
     case 3:
       return [j[k + 3].clone().multiplyScalar(2).sub(j[k]), j[k + 3], j[k + 4]];
   }
 }
-export const angle = (pose, metric, left) =>
-  degrees(...points(pose, metric, left));
+export function angle(pose, metric, left) {
+  const bend = degrees(...points(pose, metric, left));
+  return metric === 4 && bend !== null ? 180 - bend : bend;
+}
 const cached = new Map();
 function take(id) {
   if (!cached.has(id))
@@ -98,6 +107,8 @@ function motion(clip, t) {
   // Retarget to the atlas' leg length and ground the lowest foot except during flight.
   const air = clip.air ? clip.air(t, height, s) : 0;
   const shift = air - s.floor;
+  s.floor = air;
+  s.toes.forEach((v) => (v.y += shift));
   s.joints.forEach((v) => (v.y += shift));
   s.matrices.forEach((m) => (m.elements[13] += shift));
   return s;
@@ -186,6 +197,32 @@ function pushUp(t) {
   pose.floor = 0;
   return pose;
 }
+// Solve the thigh and shin for a fixed stance. The pole sets the knee direction.
+function plant(q, i, target, pole, facing) {
+  const axis = target.clone().normalize(),
+    distance = target.length();
+  const upper = bind[i + 1].clone().sub(bind[i]),
+    lower = bind[i + 2].clone().sub(bind[i + 1]);
+  const along =
+    (upper.lengthSq() - lower.lengthSq() + distance ** 2) / (2 * distance);
+  const side = pole.addScaledVector(axis, -axis.dot(pole)).normalize();
+  const knee = axis
+    .multiplyScalar(along)
+    .addScaledVector(
+      side,
+      Math.sqrt(Math.max(0, upper.lengthSq() - along ** 2)),
+    );
+  const turn = (from, to) =>
+    new Q()
+      .setFromUnitVectors(
+        from.applyQuaternion(facing).normalize(),
+        to.normalize(),
+      )
+      .multiply(facing);
+  q[i] = turn(upper, knee.clone());
+  q[i + 1] = turn(lower, target.sub(knee));
+  q[i + 2] = facing;
+}
 function designed(clip, t) {
   if (clip.id === "pushup") return pushUp(t);
   const w = ease(clamp(Math.min(t, 1 - t) * 2.6));
@@ -250,16 +287,26 @@ function designed(clip, t) {
     } else if (clip.id === "mountain") {
       arm(i + 3, rot(0, 0, s * (12 + 159 * w)));
     } else if (clip.id === "warrior") {
+      const span = 1.08,
+        length = bind[3].distanceTo(bind[4]) + bind[4].distanceTo(bind[5]);
+      const back = span / 2 + 0.144 * w,
+        height = Math.sqrt(length ** 2 - back ** 2);
       q[2] = rot(0, 70 * w);
-      q[i] = i === 3 ? rot(-85 * w, 90 * w, 0) : rot(0, 0, -53 * w);
-      q[i + 1] = i === 3 ? rot(4 * w, 90 * w, 0) : q[i].clone();
-      q[i + 2] = rot(0, i === 3 ? 90 * w : -7 * w);
+      plant(
+        q,
+        i,
+        new V(i === 3 ? span - back : -back, -height, 0),
+        new V(1, 0, 0),
+        rot(0, i === 3 ? 90 : 7),
+      );
       arm(i + 3, rot(0, 0, s * (11 + 79 * w)));
     } else if (clip.id === "tree") {
       if (i === 3) {
-        q[i] = rot(-65 * w, 68 * w, 0);
-        q[i + 1] = rot(67 * w, 68 * w, 0);
-        q[i + 2] = rot(74 * w, 68 * w, -28 * w);
+        q[i] = rot(-46 * w, 81 * w);
+        q[i + 1] = rot(83 * w, 81 * w);
+        q[i + 2] = rot(83 * w * w, 81 * w, -48 * w * w);
+      } else {
+        q[i] = q[i + 1] = rot(0, 0, 4 * w);
       }
       arm(i + 3, rot(0, 0, s * (12 + 139 * w)), rot(0, 0, s * (12 + 194 * w)));
     } else if (["hinge", "row", "fly"].includes(clip.id)) {
@@ -267,7 +314,7 @@ function designed(clip, t) {
         depth = hinge ? w : 1;
       q[0] = rot(39 * depth);
       q[1] = q[2] = rot(56 * depth);
-      q[i] = rot(-17 * depth);
+      q[i] = rot(-27 * depth);
       q[i + 1] = rot(5 * depth);
       if (clip.id === "fly")
         arm(i + 3, rot(0, 0, s * (9 + 75 * w)), rot(-10, 0, s * (10 + 64 * w)));
@@ -283,13 +330,20 @@ function designed(clip, t) {
       q[0] = rot(14 * w);
       q[1] = rot(26 * w);
       q[2] = rot(6 * w);
-      q[i] = rot(-66 * w, s * 33, s * 14);
-      q[i + 1] = rot(26 * w, s * 33, s * 14);
-      q[i + 2] = rot(0, s * 33);
+      plant(
+        q,
+        i,
+        new V(0.215 * s, -(0.788 - 0.292 * w), 0.172 * w),
+        new V(s * 0.67, 0, 1),
+        rot(0, s * 33),
+      );
       arm(i + 3, rot(-15 - 63 * w, 0, s * 8));
     } else if (clip.id === "balance") {
       q[0] = q[1] = q[2] = rot(78 * w);
-      if (i === 9) q[i] = q[i + 1] = q[i + 2] = rot(78 * w);
+      if (i === 9) {
+        q[i] = q[i + 1] = rot(85 * w);
+        q[i + 2] = rot(85 * w * w);
+      } else q[i] = q[i + 1] = rot(6 * w, 0, -5 * w);
       arm(i + 3, rot(0, 0, s * (10 + 80 * w)));
     } else if (clip.id === "calf") {
       q[i + 2] = rot(32 * w);
@@ -297,10 +351,14 @@ function designed(clip, t) {
     } else if (["drive", "legcurl", "sideleg"].includes(clip.id)) {
       if (i === 9) {
         if (clip.id === "drive") q[i] = rot(-92 * w);
-        if (clip.id === "legcurl") q[i + 1] = q[i + 2] = rot(105 * w);
+        if (clip.id === "legcurl") {
+          q[i] = rot(5 * w);
+          q[i + 1] = rot(105 * w);
+          q[i + 2] = rot(105 * w * w);
+        }
         if (clip.id === "sideleg")
           q[i] = q[i + 1] = q[i + 2] = rot(0, 0, -40 * w);
-      }
+      } else q[i] = q[i + 1] = rot(0, 0, -(clip.id === "sideleg" ? 9 : 5) * w);
       arm(i + 3, rot(0, 0, s * (11 + 56 * w)));
     } else if (clip.keys) {
       const keys = clip.keys;
@@ -331,7 +389,35 @@ function designed(clip, t) {
         0.877 + 0.048 * Math.cos(4 * Math.PI * (t - 0.075)),
       ),
     );
-  return skeleton(q, 0.89 - a.floor);
+  if (clip.id === "calf") {
+    const ball = new V(0, -0.056, 0.113);
+    const shift = ball.clone().sub(ball.clone().applyQuaternion(q[5]));
+    const base = skeleton(
+      bind.map(() => rot()),
+      0.883,
+    );
+    const pose = skeleton(q, 0.883 + shift.y, shift.z);
+    pose.forefeet = [base.matrices[5], base.matrices[11]];
+    pose.toes[0] = base.toes[0];
+    pose.toes[2] = base.toes[2];
+    pose.floor = 0;
+    return pose;
+  }
+  if (clip.keys) return skeleton(q, 0.89 - a.floor);
+  const support = clip.id === "tree" ? 11 : 5;
+  const anchor = a.joints[support];
+  const z = clip.id === "warrior" || clip.id === "wide" ? 0 : -0.003;
+  const pose = skeleton(q, 0.89 - a.floor, z - anchor.z);
+  // Translate the entire rig, including the skin, over the planted leg.
+  const x =
+    clip.id === "warrior"
+      ? 0.628 - anchor.x
+      : clip.id === "wide"
+        ? 0
+        : bind[support].x - anchor.x;
+  for (const v of [...pose.joints, ...pose.toes]) v.x += x;
+  for (const m of pose.matrices) m.elements[12] += x;
+  return pose;
 }
 const sports = "Sport",
   yoga = "Yoga",
@@ -542,7 +628,7 @@ export const library = [
     2,
     66,
     -57,
-    0.58,
+    0.55,
     0,
     "Compare the planted leg with the kicking leg. Scrub slowly through the swing.",
   ),
@@ -607,7 +693,7 @@ export const library = [
     22,
     65,
     -73,
-    0.5,
+    0.71,
     0,
     "Compare the knee bend before takeoff with the bend on landing.",
     (t, h) => clamp(h - 1.01, 0, 0.4),
@@ -790,8 +876,8 @@ export const library = [
     gym,
     "Lower legs",
     -63,
-    0,
-    "Zoom in on the heels. The ankle movement lifts the body with almost no change in knee bend.",
+    4,
+    "Watch the angle between the shin and the foot widen as the heels lift. The toes stay planted.",
   ),
   custom(
     "balance",

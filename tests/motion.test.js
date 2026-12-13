@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { OrthographicCamera, Vector3 as V } from "three";
 import {
   sample,
+  measures,
   library,
   angle,
   points,
@@ -26,8 +27,8 @@ test("Bend convention and degenerate inputs", () => {
 test("Every pose retains segment lengths, finite angles and joint attachment", () => {
   assert.equal(library.length, 30);
   for (const clip of [...library, ...challenges])
-    for (let n = 0; n <= 60; n++) {
-      const p = sample(clip, n / 60);
+    for (let n = 0; n <= 100; n++) {
+      const p = sample(clip, n / 100);
       for (let i = 1; i < 15; i++) {
         const parent = parents[i];
         assert.ok(
@@ -43,7 +44,7 @@ test("Every pose retains segment lengths, finite angles and joint attachment", (
         );
       }
       for (const l of [true, false])
-        for (let k = 0; k < 4; k++) {
+        for (let k = 0; k < measures.length; k++) {
           const v = angle(p, k, l);
           assert.ok(Number.isFinite(v) && v >= 0 && v <= 180, clip.id);
         }
@@ -167,4 +168,53 @@ test("Restore a bounded workout and export the trainer cue", () => {
   ]);
   assert.match(sessionSheet(plan), /Watch the hips/);
   assert.deepEqual(restoreSession("bad data"), []);
+});
+test("Planted feet stay still in gym and yoga demonstrations", () => {
+  for (const clip of library.filter(
+    (m) => m.type !== "Sport" && !["pushup", "calf"].includes(m.id),
+  )) {
+    const fixed =
+      clip.id === "tree"
+        ? [11]
+        : ["balance", "sideleg", "drive", "legcurl"].includes(clip.id)
+          ? [5]
+          : [5, 11];
+    const start = sample(clip, 0);
+    for (let n = 0; n <= 100; n++) {
+      const p = sample(clip, n / 100);
+      for (const j of fixed) {
+        assert.ok(
+          p.joints[j].distanceTo(start.joints[j]) < 0.001,
+          clip.id + " ankle drift",
+        );
+        assert.ok(Math.abs(p.joints[j].y - 0.066) < 0.001, clip.id + " floor");
+        assert.ok(p.q[j].angleTo(start.q[j]) < 1e-5, clip.id + " foot turns");
+      }
+    }
+  }
+});
+test("Each movement highlights a changing joint on its teaching side", () => {
+  for (const m of library) {
+    const values = Array.from({ length: 101 }, (_, i) =>
+      angle(
+        sample(m, i / 100),
+        m.metric,
+        ["tree", "warrior", "balance"].includes(m.id),
+      ),
+    );
+    assert.ok(Math.max(...values) - Math.min(...values) > 10, m.id);
+  }
+});
+test("Calf raise rolls around the forefoot. The jump checkpoint is airborne.", () => {
+  const calf = byId("calf"),
+    a = sample(calf, 0),
+    b = sample(calf, 0.5);
+  assert.ok(angle(b, 4) - angle(a, 4) > 30);
+  for (const i of [0, 2]) {
+    assert.ok(a.toes[i].distanceTo(b.toes[i]) < 1e-6);
+    assert.ok(b.toes[i + 1].y > 0.06);
+  }
+  const jump = byId("jump");
+  assert.ok(sample(jump, jump.start).floor > 0.1);
+  assert.equal(sample(jump, 1).floor, 0);
 });

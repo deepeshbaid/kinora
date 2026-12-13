@@ -1,4 +1,10 @@
-# Kinora · Build journal
+# Kinora · Codex evidence pack
+
+[Live studio](https://deepeshbaid.github.io/kinora/) · [Runnable release](https://github.com/deepeshbaid/kinora/releases/tag/v1.0.0) · [History](https://github.com/deepeshbaid/kinora/commits/main/) · [Automated checks](https://github.com/deepeshbaid/kinora/actions/workflows/check.yml)
+
+## What Codex did
+
+The trainer release used Codex (GPT-6 based). The earlier development record does not identify the exact model for each earlier step. Codex inspected the project, researched open resources, edited files, ran Node and Playwright in PowerShell, reviewed browser screenshots, committed changes, configured GitHub Pages and prepared the release. The app runs MediaPipe Pose Landmarker Lite for frame analysis and uses a separate template matcher for the movement game. No hosted LLM is needed at runtime.
 
 ## Understand
 People can watch a movement but may have difficulty interpreting which joints bend, how a second movement differs, and how a camera viewpoint can change an apparent angle. After testing gaze-driven interaction on a different concept, the project owner emphasized immediately understandable controls. Existing 3D viewers and anatomy libraries made an overlay alone a weak differentiator.
@@ -7,18 +13,33 @@ People can watch a movement but may have difficulty interpreting which joints be
 One interactive movement should be visible on first load. Use open motion capture where available and clearly distinguish authored poses. Compare the same joint through time. Show camera projection error against known geometry. Include a blind identification challenge and an optional local clip analysis. No login, paid service or webcam requirement. Test using geometry fixtures, motion samples, generated clips and browser checks.
 
 ## Build
-Codex implemented a local browser app using JavaScript, WebGL, Three.js, HTML Canvas, MediaPipe and esbuild. The model and data are embedded in a standalone HTML release. No paid APIs or accounts are required. Web research informed the choice of anatomy assets and motion sources. This record does not infer the Codex model or effort level from outputs.
+Codex implemented a local browser app using JavaScript, WebGL, Three.js, HTML Canvas, MediaPipe and esbuild. The model and data are embedded in a standalone HTML release. No paid APIs or accounts are required. Web research informed the choice of anatomy assets and motion sources. The trainer revision replaced wrist and ankle traces following user feedback. It added the purpose of each section, a guided comparison, a teaching script and three pause points for every movement. The trainer can plan and run a session on a shared display.
 
-- Converted CMU Acclaim recordings to segment orientations and retargeted seven actions to a common anatomy model. Designed ten illustrative actions separately. The simplified model retains 634 source structure identifiers and supports GPU-based surface selection.
+- Converted CMU Acclaim recordings to segment orientations and retargeted seven actions to a common anatomy model. Designed 23 illustrative actions separately, including 13 additions in [8928a09](https://github.com/deepeshbaid/kinora/commit/8928a09). The simplified model retains 634 source structure identifiers and supports GPU-based surface selection.
 - Built angle traces, shared normalized playback, projected geometry and a dynamic time warping classifier. It compares eight-angle sequences from different trials by the same group of subjects. Development samples were visible during implementation.
 - Used the local pose model for a preloaded demo, optional single-person videos, and a seven-view benchmark. The classifier is a separate nearest-neighbour model. No fine-tuning was performed.
 
-## Test and review
-On 13 December 2026, npm run check passed locally with Node 26 and desktop Chrome. All five unit groups passed. They cover joint angle conventions, attachment and segment lengths over 61 samples per action, the camera experiment, eight classifier queries and mesh index coverage. The classifier matched all eight chosen development clips, a small same-library check. It is not an accuracy estimate for new people.
+## Test
+On 13 December 2026, npm run check passed locally with Node 26 and desktop Chrome. All eight unit groups passed. They cover joint angle conventions, attachment and segment lengths over 61 samples per action, the camera experiment, eight classifier queries mesh index coverage, coaching coverage, push-up wrist height and plan bounds. The classifier matched all eight chosen development clips, a small same-library check. It is not an accuracy estimate for new people.
 
 Playwright opened the built HTML offline. It verified all thumbnails, anatomical selection, layer switching, playback, search, chart selection, paired motion, changing projection at fixed 3D geometry, real model inference, CSV download and row count, five quiz rounds, sample pose inference, generated WebM upload and seeking, invalid input and horizontal fit at 320, 375, 768, 960 and 1280 px. The WebM fixture was rendered locally from the squat using WebCodecs and WebM muxing. No patient data, personal footage or human trials.
 
+[Session tests](tests/browser.js) also cover the guide shortcut, cue checkpoints, persistent edits including optional kg and custom text, reordering, text export, logging sets, rest controls, undo, completion and the starter workout. The first checkpoint test read a stale frame and now waits for the browser to repaint before checking.
+
+## Review
+
+[Trainer view](docs/trainer.png) and [paired movement](docs/compare.png) show two release screens. A narrow phone preview revealed a measurement label under the zoom control. The renderer now reserves space for the controls.
+
 Manual screenshot review included the motion grid, sprint cycle, mobile and desktop layouts, muscle highlighting and the benchmark. Corrected limb rotations, sprint foot trajectories, CSV line endings and unclear-side messaging. Verified app startup and the intro animation at the local server. Additional measurements are synthetic only. At maximum squat depth the rig angle was 115.7 degrees. The projected angle varied from 115.7 to 8.4 degrees. The mean gap between the AI estimate and the projected angle was 18.9 degrees over this particular set of seven renders. This is a teaching example, not clinical validation.
 
-## Document, ship and automate
-README.md documents the tour, setup, rebuild, source terms and limitations. Local release dist/Kinora.html and source archive generated separately. A GitHub Actions workflow is ready for pushes and pull requests. No remote workflow run, publication or competition submission has been made. This is a development log, not a complete competition evidence pack.
+## Document
+
+[README](README.md) includes a one-minute walkthrough, local setup, asset sources and model limitations. [AGENTS.md](AGENTS.md) records the privacy, attribution and test constraints. The in-app guide includes interactive navigation and bundled third-party notices.
+
+## Ship
+
+The public [studio](https://deepeshbaid.github.io/kinora/) and offline HTML use the same code. The hosted version loads model assets on demand. The initial public deployment was checked in Chrome with the built-in sample. The three model/runtime requests succeeded and the browser produced 2D angle estimates next to the rig values. No real participant footage was used.
+
+## Automate
+
+[GitHub Actions](.github/workflows/check.yml) installs pinned dependencies and Chromium, runs the suite, saves the offline file and deploys the site after successful main checks. The [first deployment](https://github.com/deepeshbaid/kinora/actions/runs/49121112660) passed. The competition form remains with the project owner.

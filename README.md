@@ -1,10 +1,23 @@
 # Kinora · Movement Studio
 
-Explore a moving 3D anatomy model in your browser. Does a squat look shallower when viewed from the front? Camera lab lets you rotate one pose, compare projected and model angles, then run pose estimation on seven synthetic views.
+[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Download offline](https://github.com/deepeshbaid/kinora/releases/tag/v1.0.0) · [Build journal](EVIDENCE.md)
+
+When a client asks how a hip hinge differs from a squat, a trainer can put the two movements side by side, rotate them, freeze the same moment and point to the knees. Then they can use those same demonstrations to run a workout. No camera, account or paid service is required.
+
+![Squat and hip hinge shown at the same point in the animation](docs/compare.png)
+
+## A one-minute demo
+
+1. Open [Squat vs hip hinge](https://deepeshbaid.github.io/kinora/#squat-vs-hinge). Drag the models to the side. Select **Hip angle** and compare the traces. The numbers describe the illustrated poses and are not targets for a client.
+2. Open [Squat](https://deepeshbaid.github.io/kinora/#squat) and select **Show steps → Bottom**. Read the cue and ask the question on the card.
+3. Open [Session](https://deepeshbaid.github.io/kinora/#session). In an empty plan, choose **Load example → Run session**. Log a set, pause the rest timer and skip ahead.
+4. In **Camera lab**, rotate one frozen squat. The projected angle changes while the model's angle stays fixed. Test the AI on all seven views.
+
+![Trainer view during a squat demonstration](docs/trainer.png)
 
 ## Run the release
 
-Open **dist/Kinora.html** in current desktop Chrome with WebGL 2 enabled. No installation, camera, password, upload or connection is needed. The release embeds the meshes, movement clips, fonts, pose model and WebAssembly runtime. A computer with hardware acceleration is recommended.
+Unzip the release and open **Kinora.html** (or **dist/Kinora.html** after building from source) in current desktop Chrome with WebGL 2 enabled. No installation, camera, password, upload or connection is needed. The release embeds the meshes, movement clips, fonts, pose model and WebAssembly runtime. A computer with hardware acceleration is recommended.
 
 To build from the source repository or the source ZIP, install Node.js 22 or newer and use the following commands in the project folder.
 
@@ -18,7 +31,9 @@ Browse to [the local studio](http://127.0.0.1:4185/) or open the built HTML. The
 
 ## Quick tour
 
-- **Explore** has 17 movements across sport, yoga and fitness. Drag to rotate, Shift-drag to pan, scroll to zoom, or use the viewer buttons. Play at a chosen speed. Click a joint dot or an angle, change sides, and scrub the chart. Switch layers to inspect muscles, bones and joints. Click a visible surface to highlight its structure. Use left and right arrows for stepping and Shift with arrows for rotation.
+- **Guide** explains why Kinora exists and opens each section. The first screen includes an example comparison.
+- **Session** stores a workout in this browser when local storage is available. Use **Add to session** or the exercise picker. Change order, sets, reps, optional kg, rest seconds and cues. Save a text sheet to take away. The trainer logs completed sets manually. Only the plan persists after leaving trainer view. Keep personal details out of cues. Load and repetition values are labels, independent of the animation.
+- **Explore** has 30 movements across sport, yoga and fitness. Drag to rotate, Shift-drag to pan, scroll to zoom, or use the viewer buttons. Play at a chosen speed. Click a joint dot or an angle, change sides, and scrub the chart. Switch layers to inspect muscles, bones and joints. Click a visible surface to highlight its structure. Use left and right arrows for stepping and Shift with arrows for rotation.
 - **Compare** lets you pick two movements with one shared playhead. Both use normalized progress from 0 to 100 percent, so phases are not guaranteed to line up. The curves use the same vertical scale. The time displayed for authored poses is animation time.
 - **Camera lab** freezes a squat at adjustable depth. Compare side and front views. Select **Test AI across 7 views** to run local inference and download the table. 90° is a side view and 0° is a front view. The test uses a level camera independent of the interactive camera tilt.
 - **Challenge** gives five unlabeled motion clips. A nearest-neighbour classifier uses eight joint angle sequences sampled at 32 positions, dynamic time warping and one separate reference recording per class. A lower distance means a closer template. It does not predict your personal sport.
@@ -32,11 +47,13 @@ Bend uses the angle between consecutive segment directions with a straight line 
 
 ## Verification and asset preparation
 
-Run `npm run check` to build, run Node tests and verify the packaged offline app using Playwright with Chrome. Set BROWSER_CHANNEL to chromium after installing Playwright Chromium if Chrome is unavailable. The workflow in .github/workflows/check.yml prepares a runnable artifact. See [EVIDENCE.md](EVIDENCE.md) for scope and limitations.
+Run `npm run check` to build, run Node tests and verify the packaged offline app using Playwright with Chrome. Set BROWSER_CHANNEL to chromium after installing Playwright Chromium if Chrome is unavailable. The workflow in .github/workflows/check.yml checks changes, packages the offline app and deploys dist/site to GitHub Pages on successful main builds. The hosted page fetches three same-origin model/runtime files only when using AI. See [EVIDENCE.md](EVIDENCE.md) for scope and limitations.
 
-Prepared data is committed. For optional regeneration, `npm run capture` downloads ASF/AMC files from Carnegie Mellon with curl, `npm run mesh` simplifies and rigs the anatomy mesh, and `node tools/preview.js 17` renders the thumbnails with a local Chrome installation. Run the build again after changing assets.
+Prepared data is committed. For optional regeneration, `npm run capture` downloads ASF/AMC files from Carnegie Mellon with curl, `npm run mesh` simplifies and rigs the anatomy mesh, and `node tools/preview.js 30` renders the thumbnails with a local Chrome installation. Run the build again after changing assets.
 
 ## Credits
+
+Exercise names and broad categories were checked against the [ACE exercise library](https://www.acefitness.org/resources/everyone/exercise-library/experience/beginner/). Kinora’s authored movements and coaching scripts are independent illustrations.
 
 - [Écorché by Charleeh](https://github.com/Charleeh/ecorche) from BodyParts3D © The Database Center for Life Science and Z-Anatomy by Gauthier Kervyn. The original mesh, simplified and rigged geometry, anatomical renders including thumbnails, and tests/squat.webm are under [CC BY-SA 4.0](assets/CC-BY-SA-4.0.txt). See [attribution](assets/ATTRIBUTION.md). Kinora added geometry simplification, bindings, motion, highlighting and new shading.
 - The data used in this project was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/). The database was created with funding from NSF EIA-0196217. Trials 07, 09, 10 and 124 are sampled at 30 Hz and converted to orientations by tools/capture.js.

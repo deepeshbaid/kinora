@@ -6,6 +6,12 @@ When a client asks how a hip hinge differs from a squat, a trainer can put the t
 
 ![Squat and hip hinge shown at the same point in the animation](docs/compare.png)
 
+## Why Kinora
+
+Try [one squat from two views](https://deepeshbaid.github.io/kinora/#guide). A single 3D model produces two very different projected knee readings. The camera experiment lets a trainer isolate three quantities — the model angle, the angle after projection, and the angle AI estimates from pixels. Kinora can show a client how the numbers diverge before anyone decides to record a video.
+
+[Hevy](https://www.hevyapp.com/features/track-workouts/) documents workout logging, [Kinovea](https://www.kinovea.org/) offers video comparison and measurement, and [Visible Body](https://www.visiblebody.com/practitioners) illustrates 3D muscle actions. Kinora’s distinction is the teaching workflow. Use the same rig and frame for anatomy, comparison and measurement, test the camera effect with known geometry, then bring a demonstration into a workout. This is a design comparison, with no claim of superior measurement accuracy.
+
 ## A one-minute demo
 
 1. Open [Squat vs hip hinge](https://deepeshbaid.github.io/kinora/#squat-vs-hinge). Drag the models to the side. Select **Hip angle** and compare the traces. The numbers describe the illustrated poses and are not targets for a client.
@@ -14,6 +20,16 @@ When a client asks how a hip hinge differs from a squat, a trainer can put the t
 4. In **Camera lab**, rotate one frozen squat. The projected angle changes while the model's angle stays fixed. Test the AI on all seven views.
 
 ![Trainer view during a squat demonstration](docs/trainer.png)
+
+## Install on a phone or computer
+
+Open the live HTTPS site and tap **Install app**. Use the installation prompt if available. On iPhone and iPad, use Safari → Share → Add to Home Screen → Open as Web App. On Android, use Chrome → Add to Home screen → Install. On desktop, use Chrome or Edge's install option or Safari’s Add to Dock.
+
+The site saves the studio after the first successful service worker install. Select **Save AI files** to prepare the additional model assets while online. Check the status before going offline. Browsers can reclaim storage. A desktop ZIP remains available through the same dialog. See [Apple’s instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios) and [Chrome’s web app guide](https://support.google.com/chrome/answer/9658361).
+
+## Analytics and local data
+
+The hosted app offers opt-in Microsoft Clarity cookies and session replay. The script is loaded only after acceptance. Advertising storage is denied. The video and plan dialogs, active trainer panel, search field and plan count are marked for masking. Your plan and analytics choice are saved in browser storage when available. Choose **Info → Analytics settings** to turn analytics off. The ZIP contains no analytics tag. MediaPipe analyzes video locally.
 
 ## Run the release
 
@@ -31,7 +47,7 @@ Browse to [the local studio](http://127.0.0.1:4185/) or open the built HTML. The
 
 ## Quick tour
 
-- **Guide** explains why Kinora exists and opens each section. The first screen includes an example comparison.
+- **Info** explains why Kinora exists and opens each section. The first screen includes an example comparison.
 - **Session** stores a workout in this browser when local storage is available. Use **Add to session** or the exercise picker. Change order, sets, reps, optional kg, rest seconds and cues. Save a text sheet to take away. The trainer logs completed sets manually. Only the plan persists after leaving trainer view. Keep personal details out of cues. Load and repetition values are labels, independent of the animation.
 - **Explore** has 30 movements across sport, yoga and fitness. Drag to rotate, Shift-drag to pan, scroll to zoom, or use the viewer buttons. Play at a chosen speed. Click a joint dot or an angle, change sides, and scrub the chart. Switch layers to inspect muscles, bones and joints. Click a visible surface to highlight its structure. Use left and right arrows for stepping and Shift with arrows for rotation.
 - **Compare** lets you pick two movements with one shared playhead. Both use normalized progress from 0 to 100 percent, so phases are not guaranteed to line up. The curves use the same vertical scale. The time displayed for authored poses is animation time.
@@ -43,7 +59,7 @@ Browse to [the local studio](http://127.0.0.1:4185/) or open the built HTML. The
 
 This is an educational prototype. Seven library movements are retargeted from recorded motion. The sprint, cricket bowling, tennis serve and yoga and fitness exercises are authored illustrations. Select the source label for the active movement. The rig has 15 main segments and 634 drawable structures, some internal or occluded. It approximates soft tissue, wrist and finger posture, shoulder girdle motion and floor contact. It removes travel and assumes a common body size. Equipment is omitted. No forces, muscle activation, injury risk or clinical outcomes are measured.
 
-Bend uses the angle between consecutive segment directions with a straight line at 0°. Hip and shoulder values use the same-side trunk as a reference. The drawn arc is a flat projection. Explore and Compare display the 3D value. Camera lab distinguishes rig geometry, the projected angle and the estimate made by MediaPipe from pixels. All three can differ. Tests on synthetic data do not establish accuracy on real people.
+The ankle reading is the angle at the ankle between the upward shin and the forward axis of the foot. Bend uses the angle between consecutive segment directions with a straight line at 0°. Hip and shoulder values use the same-side trunk as a reference. The drawn arc is a flat projection. Explore and Compare display the 3D value. Camera lab distinguishes rig geometry, the projected angle and the estimate made by MediaPipe from pixels. All three can differ. Tests on synthetic data do not establish accuracy on real people.
 
 ## Verification and asset preparation
 
@@ -59,4 +75,4 @@ Exercise names and broad categories were checked against the [ACE exercise libra
 
 - [Écorché by Charleeh](https://github.com/Charleeh/ecorche) from BodyParts3D © The Database Center for Life Science and Z-Anatomy by Gauthier Kervyn. The original mesh, simplified and rigged geometry, anatomical renders including thumbnails, and tests/squat.webm are under [CC BY-SA 4.0](assets/CC-BY-SA-4.0.txt). See [attribution](assets/ATTRIBUTION.md). Kinora added geometry simplification, bindings, motion, highlighting and new shading.
 - The data used in this project was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/). The database was created with funding from NSF EIA-0196217. Trials 07, 09, 10 and 124 are sampled at 30 Hz and converted to orientations by tools/capture.js.
-- [Google MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) uses the [Lite float16 v1 model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task). The build includes third-party notices, Three.js, Lucide and Plus Jakarta Sans. See Guide → View sources and licences in the viewer.
+- [Google MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) uses the [Lite float16 v1 model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task). The build includes third-party notices, Three.js, Lucide and Plus Jakarta Sans. See Info → View sources and licences in the viewer.

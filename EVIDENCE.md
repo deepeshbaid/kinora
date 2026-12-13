@@ -20,7 +20,7 @@ Codex implemented a local browser app using JavaScript, WebGL, Three.js, HTML Ca
 - Used the local pose model for a preloaded demo, optional single-person videos, and a seven-view benchmark. The classifier is a separate nearest-neighbour model. No fine-tuning was performed.
 
 ## Test
-On 13 December 2026, npm run check passed locally with Node 26 and desktop Chrome. All eight unit groups passed. They cover joint angle conventions, attachment and segment lengths over 61 samples per action, the camera experiment, eight classifier queries mesh index coverage, coaching coverage, push-up wrist height and plan bounds. The classifier matched all eight chosen development clips, a small same-library check. It is not an accuracy estimate for new people.
+On 13 December 2026, npm run check passed locally with Node 26 and desktop Chrome. All eleven unit groups passed in the 1.1 update. They cover joint angle conventions, attachment and segment lengths over 101 samples per action, the camera experiment, eight classifier queries, mesh index coverage, coaching coverage, push-up wrist height and plan bounds. The classifier matched all eight chosen development clips, a small same-library check. It is not an accuracy estimate for new people.
 
 Playwright opened the built HTML offline. It verified all thumbnails, anatomical selection, layer switching, playback, search, chart selection, paired motion, changing projection at fixed 3D geometry, real model inference, CSV download and row count, five quiz rounds, sample pose inference, generated WebM upload and seeking, invalid input and horizontal fit at 320, 375, 768, 960 and 1280 px. The WebM fixture was rendered locally from the squat using WebCodecs and WebM muxing. No patient data, personal footage or human trials.
 
@@ -35,6 +35,14 @@ Manual screenshot review included the motion grid, sprint cycle, mobile and desk
 ### Push-up revision
 
 The earlier height test missed about 19 cm of horizontal wrist travel. A review of side and front renders also showed upturned fingers. Version 1.0.1 fixes the hand positions, adds a pivot through the forefoot and solves the arm positions from the plank geometry. The regression test samples 101 points per rep, checking hand and toe positions, shoulder travel, alignment, symmetry and the return path. The demo uses an authored range of motion. These checks only verify animation geometry.
+
+### Version 1.1 · Movement review and installable studio
+
+Reviewed all 30 demonstrations in multi-frame contact sheets, including a frontal view. Checked the [ACE movement library](https://www.acefitness.org/resources/everyone/exercise-library/) and [Warrior II reference](https://www.yogajournal.com/poses/warrior-ii-pose/). The check found 236 mm of foot travel in the original squat, a raised front foot in Warrior II, and a calf raise highlighting a nearly static knee. The revision anchors support feet, solves wide stances from ankle targets, rolls the calf raise over the forefoot and adds an ankle readout. Sports demonstration checkpoints now show the airborne phase of the broad jump and the overhead phases of the serve and bowling action. Recorded clips remain in-place illustrations with horizontal travel removed.
+
+Tests check 101 samples per movement, five joint readings on each side, segment lengths, attachment and targeted support constraints. Playwright opens all 30 entries and checks their coaching controls. After changing the squat position, the seven-view synthetic benchmark measured all seven views locally, with a mean AI-to-projected gap of 21.5° on this run. The earlier value above describes the previous render. The visible difference illustrates how image placement can affect a pixel-based estimate.
+
+[Hosted tests](tests/site.js) check Chromium installability, offline navigation, cached AI inference and consent controls. Clarity is replaced with a mock tag during automated testing. The project’s analytics dashboard and physical phone installation are outside those tests.
 
 ## Document
 

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const read = (f) => readFileSync(f, "utf8"),
@@ -45,7 +46,27 @@ const webParts = { ...parts, LOADER: "", WASM: "", TASK: "" };
 writeFileSync(
   "dist/site/index.html",
   read("index.html")
-    .replace("connect-src blob:", "connect-src 'self' blob:")
+    .replace(
+      "script-src ",
+      "manifest-src 'self';script-src https://www.clarity.ms https://scripts.clarity.ms ",
+    )
+    .replace(
+      "connect-src blob:",
+      "connect-src 'self' https://*.clarity.ms https://c.bing.com blob:",
+    )
+    .replace(
+      "img-src data:",
+      "img-src 'self' https://*.clarity.ms https://c.bing.com data:",
+    )
+    .replace("worker-src blob:", "worker-src 'self' blob:")
+    .replace(
+      "</head>",
+      () => `<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="theme-color" content="#101519">
+<script>${read("site/hosted.js")}</script></head>`,
+    )
     .replace(/@@(\w+)@@/g, (_, key) => webParts[key]),
 );
 for (const [id, source] of Object.entries({
@@ -54,3 +75,23 @@ for (const [id, source] of Object.entries({
   task: "assets/pose.task",
 }))
   copyFileSync(source, "dist/site/" + id + ".bin");
+const resources = [
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+];
+for (const name of resources) copyFileSync("site/" + name, "dist/site/" + name);
+const hash = createHash("sha256");
+for (const file of [
+  ...resources,
+  "index.html",
+  "loader.bin",
+  "wasm.bin",
+  "task.bin",
+])
+  hash.update(readFileSync("dist/site/" + file));
+writeFileSync(
+  "dist/site/sw.js",
+  read("site/sw.js").replace("@@REVISION@@", hash.digest("hex").slice(0, 16)),
+);

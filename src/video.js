@@ -3,22 +3,30 @@ import { Vector3 } from "three";
 import { byId, sample, angle, degrees, points, viewAngle } from "./motion.js";
 let detector;
 const el = (id) => document.getElementById(id);
-const bytes = (id) => {
+const bytes = async (id) => {
   const s = el(id).textContent;
+  if (!s) {
+    const response = await fetch("./" + id + ".bin");
+    if (!response.ok) throw new Error("Could not load the local pose model");
+    return new Uint8Array(await response.arrayBuffer());
+  }
   return Uint8Array.fromBase64
     ? Uint8Array.fromBase64(s)
     : Uint8Array.from(atob(s), (x) => x.charCodeAt(0));
 };
 async function load() {
-  const make = (id, type) =>
-    URL.createObjectURL(new Blob([bytes(id)], { type }));
-  const wasmLoaderPath = make("loader", "text/javascript"),
-    wasmBinaryPath = make("wasm", "application/wasm");
+  const [loader, wasm, task] = await Promise.all(
+    ["loader", "wasm", "task"].map(bytes),
+  );
+  const make = (buffer, type) =>
+    URL.createObjectURL(new Blob([buffer], { type }));
+  const wasmLoaderPath = make(loader, "text/javascript"),
+    wasmBinaryPath = make(wasm, "application/wasm");
   try {
     return await PoseLandmarker.createFromOptions(
       { wasmLoaderPath, wasmBinaryPath },
       {
-        baseOptions: { modelAssetBuffer: bytes("task") },
+        baseOptions: { modelAssetBuffer: task },
         numPoses: 1,
         runningMode: "IMAGE",
       },

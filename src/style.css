@@ -1648,3 +1648,14 @@ progress {
     row-gap: 0;
   }
 }
+/* The head travels under the usual mid-height zoom controls during a push-up. */
+.floorDemo #zoom {
+  top: 68px;
+  display: flex;
+  right: 4%;
+}
+.floorDemo #zoom button + button {
+  border: 0;
+  border-left: 1px solid #ffffff1f;
+  border-radius: 0 9px 9px 0;
+}

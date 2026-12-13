@@ -493,17 +493,21 @@ function layout() {
       "<div>" + clip.name + "</div><div>" + other.name + "</div>";
   $("layers").hidden = test && !answered;
   $("addMove").hidden = mode !== "explore";
+  $("viewer").classList.toggle("floorDemo", !duo && clip.id === "pushup");
   const cycle = ["sprint", "walk", "run"].includes(clip.id);
-  const labels =
-    duo || test
+  const phases = !duo && !test && clip.phases;
+  const labels = phases
+    ? phases.map((p) => p.name)
+    : duo || test
       ? ["0%", "25%", "50%", "75%", "100%"]
       : cycle
         ? ["First step", "Mid-stride", "Second step", "Recovery"]
         : !clip.take && !clip.keys
           ? ["Entry", "Hold", "Return"]
           : ["Preparation", "Action", "Follow-through"];
-  const loc =
-    duo || test
+  const loc = phases
+    ? phases.map((p) => p.at)
+    : duo || test
       ? [0, 0.25, 0.5, 0.75, 1]
       : cycle
         ? [0, 0.25, 0.5, 0.75]

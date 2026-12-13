@@ -1,6 +1,6 @@
 # Kinora · Movement Studio
 
-[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Download offline](https://github.com/deepeshbaid/kinora/releases/tag/v1.0.0) · [Build journal](EVIDENCE.md)
+[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Download offline](https://github.com/deepeshbaid/kinora/releases/latest) · [Build journal](EVIDENCE.md)
 
 When a client asks how a hip hinge differs from a squat, a trainer can put the two movements side by side, rotate them, freeze the same moment and point to the knees. Then they can use those same demonstrations to run a workout. No camera, account or paid service is required.
 
@@ -52,6 +52,8 @@ Run `npm run check` to build, run Node tests and verify the packaged offline app
 Prepared data is committed. For optional regeneration, `npm run capture` downloads ASF/AMC files from Carnegie Mellon with curl, `npm run mesh` simplifies and rigs the anatomy mesh, and `node tools/preview.js 30` renders the thumbnails with a local Chrome installation. Run the build again after changing assets.
 
 ## Credits
+
+The [push-up demo](https://deepeshbaid.github.io/kinora/#pushup) uses fixed hand and toe positions and a two-segment arm calculation. See the [ACE push-up reference](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/) for the movement pattern. The demo angles are specific to the rig.
 
 Exercise names and broad categories were checked against the [ACE exercise library](https://www.acefitness.org/resources/everyone/exercise-library/experience/beginner/). Kinora’s authored movements and coaching scripts are independent illustrations.
 

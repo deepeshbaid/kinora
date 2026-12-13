@@ -111,20 +111,50 @@ test("Every demo has a coaching script, three stops and movement", () => {
   for (const clip of library) {
     assert.equal(notes[clip.id].length, 6, clip.name);
     const a = sample(clip, 0),
-      b = sample(clip, clip.start);
+      b = sample(clip, clip.start || 0.5);
     assert.ok(
       a.joints.some((p, i) => p.distanceTo(b.joints[i]) > 0.015),
       clip.name,
     );
   }
 });
-test("Push-up wrist height and elbow motion stay consistent with a floor demo", () => {
-  for (let i = 0; i <= 40; i++) {
-    const pose = sample(byId("pushup"), i / 40);
-    for (const j of [8, 14])
-      assert.ok(pose.joints[j].y > 0 && pose.joints[j].y < 0.08);
+test("Push-up stays planted with one rigid plank through the full rep", () => {
+  const clip = byId("pushup"),
+    top = sample(clip, 0);
+  const footToShoulder = top.joints[5].distanceTo(top.joints[6]);
+  for (let i = 0; i <= 100; i++) {
+    const pose = sample(clip, i / 100);
+    for (const side of [0, 1]) {
+      const offset = side * 6,
+        j = pose.joints;
+      // Both wrist orientation and position matter. The old animation slid 19 cm.
+      assert.ok(j[8 + offset].distanceTo(top.joints[8 + offset]) < 1e-6);
+      assert.ok(pose.toes[side].distanceTo(top.toes[side]) < 1e-6);
+      const finger = new V(side ? -0.277 : 0.277, 0.738, 0.107).applyMatrix4(
+        pose.matrices[8 + offset],
+      );
+      assert.ok(
+        finger.y >= 0 && finger.y < 0.02 && finger.z > j[8 + offset].z + 0.15,
+      );
+      assert.ok(
+        Math.abs(j[5 + offset].distanceTo(j[6 + offset]) - footToShoulder) <
+          1e-6,
+      );
+      assert.ok(angle(pose, 0, side === 0) < 3);
+      assert.ok(Math.abs(angle(pose, 1, true) - angle(pose, 1, false)) < 1e-5);
+    }
+    if (i > 0 && i <= 50)
+      assert.ok(
+        pose.joints[6].y <= sample(clip, (i - 1) / 100).joints[6].y + 1e-8,
+      );
+    assert.ok(
+      pose.joints[6].distanceTo(sample(clip, 1 - i / 100).joints[6]) < 1e-6,
+    );
   }
-  assert.ok(angle(sample(byId("pushup"), 0.5), 1) > 75);
+  const low = sample(clip, 0.5);
+  assert.ok(angle(top, 1) < 6 && angle(low, 1) > 100);
+  assert.ok(low.joints[6].y < 0.22 && low.joints[6].y > 0.15);
+  assert.ok(low.joints[7].z < low.joints[8].z);
 });
 test("Restore a bounded workout and export the trainer cue", () => {
   const plan = restoreSession([

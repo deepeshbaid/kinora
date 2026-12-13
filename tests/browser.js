@@ -147,6 +147,14 @@ try {
   console.log(
     "PASS all five challenge rounds, built-in pose inference, generated WebM decoding, seeking and invalid clip handling",
   );
+  await click("#brand");
+  await click("[data-clip=pushup]");
+  await ready();
+  assert.equal(await p.inputValue("#seek"), "0");
+  await click("#phases button:nth-child(2)");
+  await ready();
+  assert.equal(await txt("#phase"), "Bottom");
+  assert.equal(await txt("#current"), "125°");
   await click("#tour");
   await click("#tryPair");
   assert.equal(await p.inputValue("#second"), "hinge");

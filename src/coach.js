@@ -138,8 +138,8 @@ export const notes = {
   ],
   pushup: [
     "Move the chest and hips together.",
-    "Start in the high position. From the side, trace the line from shoulders to heels as the elbows bend.",
-    "Do the hips and shoulders change height together?",
+    "Start with the shoulders over the hands. Watch the elbows travel back and out as the chest lowers, then follow the press back up.",
+    "Can you see the heels roll forward while the hands and toes stay in place?",
     "High plank",
     "Low point",
     "Press",

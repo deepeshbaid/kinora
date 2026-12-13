@@ -1,6 +1,6 @@
 # Kinora · Codex evidence pack
 
-[Live studio](https://deepeshbaid.github.io/kinora/) · [Runnable release](https://github.com/deepeshbaid/kinora/releases/tag/v1.0.0) · [History](https://github.com/deepeshbaid/kinora/commits/main/) · [Automated checks](https://github.com/deepeshbaid/kinora/actions/workflows/check.yml)
+[Live studio](https://deepeshbaid.github.io/kinora/) · [Runnable release](https://github.com/deepeshbaid/kinora/releases/latest) · [History](https://github.com/deepeshbaid/kinora/commits/main/) · [Automated checks](https://github.com/deepeshbaid/kinora/actions/workflows/check.yml)
 
 ## What Codex did
 
@@ -31,6 +31,10 @@ Playwright opened the built HTML offline. It verified all thumbnails, anatomical
 [Trainer view](docs/trainer.png) and [paired movement](docs/compare.png) show two release screens. A narrow phone preview revealed a measurement label under the zoom control. The renderer now reserves space for the controls.
 
 Manual screenshot review included the motion grid, sprint cycle, mobile and desktop layouts, muscle highlighting and the benchmark. Corrected limb rotations, sprint foot trajectories, CSV line endings and unclear-side messaging. Verified app startup and the intro animation at the local server. Additional measurements are synthetic only. At maximum squat depth the rig angle was 115.7 degrees. The projected angle varied from 115.7 to 8.4 degrees. The mean gap between the AI estimate and the projected angle was 18.9 degrees over this particular set of seven renders. This is a teaching example, not clinical validation.
+
+### Push-up revision
+
+The earlier height test missed about 19 cm of horizontal wrist travel. A review of side and front renders also showed upturned fingers. Version 1.0.1 fixes the hand positions, adds a pivot through the forefoot and solves the arm positions from the plank geometry. The regression test samples 101 points per rep, checking hand and toe positions, shoulder travel, alignment, symmetry and the return path. The demo uses an authored range of motion. These checks only verify animation geometry.
 
 ## Document
 

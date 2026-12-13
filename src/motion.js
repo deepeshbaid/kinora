@@ -20,14 +20,14 @@ export const bind = [
 ].map((a) => new V(...a));
 export const parents = [-1, 0, 1, 0, 3, 4, 1, 6, 7, 0, 9, 10, 1, 12, 13];
 const yAxis = new V(0, 1, 0);
-function skeleton(q, y) {
+function skeleton(q, y, z = 0) {
   const joints = [],
     matrices = [];
   for (let i = 0; i < 15; i++) {
     const p = parents[i];
     const j =
       i === 0
-        ? new V(0, y, 0)
+        ? new V(0, y, z)
         : bind[i].clone().sub(bind[p]).applyQuaternion(q[p]).add(joints[p]);
     joints.push(j);
     const shift = j.clone().sub(bind[i].clone().applyQuaternion(q[i]));
@@ -102,7 +102,92 @@ function motion(clip, t) {
   s.matrices.forEach((m) => (m.elements[13] += shift));
   return s;
 }
+const pushPhases = [
+  { at: 0, name: "Lower" },
+  { at: 0.46, name: "Bottom" },
+  { at: 0.54, name: "Press" },
+];
+// Push-ups form a closed chain. Anchor the forefeet and hands in world space,
+// rotate one rigid plank from the ankles, then solve both arms to the floor.
+function pushUp(t) {
+  const depth = ease(clamp(Math.min(t, 1 - t) / pushPhases[1].at));
+  const bend = (4 + 121 * depth) * rad;
+  const roll = 54 + 40 * depth;
+  const ball = new V(0, -0.056, 0.113);
+  const pivot = new V(bind[5].x, 0.014, -0.79);
+  const ankle = pivot.clone().sub(ball.clone().applyQuaternion(rot(roll)));
+  const wrist = new V(0.237, 0.047, 0.417);
+  const upper = bind[6].distanceTo(bind[7]),
+    lower = bind[7].distanceTo(bind[8]);
+  const reach2 = upper ** 2 + lower ** 2 + 2 * upper * lower * Math.cos(bend);
+  // In profile the shoulder lies on two circles, centred at the ankle and wrist.
+  const span = bind[6].clone().sub(bind[5]);
+  const radius = Math.hypot(span.y, span.z);
+  const offset = wrist.clone().sub(ankle);
+  const baseline = Math.hypot(offset.y, offset.z);
+  const side = wrist.x - bind[6].x;
+  const arc = Math.acos(
+    clamp(
+      (radius ** 2 + baseline ** 2 + side ** 2 - reach2) /
+        (2 * radius * baseline),
+      -1,
+      1,
+    ),
+  );
+  const tilt =
+    (Math.atan2(offset.z, offset.y) - arc - Math.atan2(span.z, span.y)) / rad;
+  const plank = rot(tilt);
+  const root = bind[0].clone().sub(bind[5]).applyQuaternion(plank).add(ankle);
+  const shoulder = span.applyQuaternion(plank).add(ankle);
+  const axis = wrist.clone().sub(shoulder).normalize();
+  const pole = new V(0.68, 0, -1);
+  pole.addScaledVector(axis, -pole.dot(axis)).normalize();
+  const along = (upper ** 2 - lower ** 2 + reach2) / (2 * Math.sqrt(reach2));
+  const elbow = shoulder
+    .clone()
+    .addScaledVector(axis, along)
+    .addScaledVector(pole, Math.sqrt(Math.max(0, upper ** 2 - along ** 2)));
+  const q = bind.map(() => plank);
+  const forefeet = [];
+  for (const i of [5, 11]) {
+    const s = i === 5 ? 1 : -1;
+    const align = rot(0, -s * 25);
+    q[i] = rot(roll).multiply(align);
+    const turn = rot(168).multiply(align);
+    const base = bind[i]
+      .clone()
+      .add(ball.clone().applyQuaternion(align.clone().invert()));
+    const contact = pivot.clone();
+    contact.x *= s;
+    forefeet.push(
+      new Matrix4()
+        .makeRotationFromQuaternion(turn)
+        .setPosition(contact.clone().sub(base.applyQuaternion(turn))),
+    );
+    const aim = (k, a, b, twist) => {
+      const dir = b.clone().sub(a);
+      dir.x *= s;
+      const from = bind[k + 1].clone().sub(bind[k]).normalize();
+      const swing = new Q().setFromUnitVectors(from, dir.normalize());
+      return swing.multiply(new Q().setFromAxisAngle(from, s * twist * rad));
+    };
+    q[i + 1] = aim(i + 1, shoulder, elbow, 28);
+    q[i + 2] = aim(i + 2, elbow, wrist, 114);
+    q[i + 3] = rot(110, 180);
+  }
+  const pose = skeleton(q, root.y, root.z);
+  pose.forefeet = forefeet;
+  pose.toes = forefeet.map((m, index) =>
+    bind[index ? 11 : 5]
+      .clone()
+      .add(new V(index ? -0.076 : 0.076, -0.064, 0.151))
+      .applyMatrix4(m),
+  );
+  pose.floor = 0;
+  return pose;
+}
 function designed(clip, t) {
+  if (clip.id === "pushup") return pushUp(t);
   const w = ease(clamp(Math.min(t, 1 - t) * 2.6));
   const q = bind.map(() => rot());
   const arm = (i, a, b = a) => {
@@ -177,22 +262,6 @@ function designed(clip, t) {
         q[i + 2] = rot(74 * w, 68 * w, -28 * w);
       }
       arm(i + 3, rot(0, 0, s * (12 + 139 * w)), rot(0, 0, s * (12 + 194 * w)));
-    } else if (clip.id === "pushup") {
-      // Keep the wrists close to the floor as elbow flexion changes trunk height.
-      const u = 67 * w,
-        f = -14 * w;
-      const tilt =
-        Math.acos(
-          (0.283 * Math.cos(u * rad) +
-            0.23 * Math.cos(f * rad) +
-            0.035 -
-            0.185) /
-            1.319,
-        ) / rad;
-      q[0] = q[1] = q[2] = q[i] = q[i + 1] = rot(tilt);
-      q[i + 2] = rot(82);
-      arm(i + 3, rot(u, 0, s * 6), rot(f, 0, s * 3));
-      q[i + 5] = rot(-85);
     } else if (["hinge", "row", "fly"].includes(clip.id)) {
       const hinge = clip.id === "hinge",
         depth = hinge ? w : 1;
@@ -612,15 +681,19 @@ export const library = [
     3,
     "Observe arm elevation from the front. Rotate to see how a side view hides the arc.",
   ),
-  custom(
-    "pushup",
-    "Push-up",
-    gym,
-    "Chest & arms",
-    -66,
-    1,
-    "Scrub from straight arms to bent elbows. The shoulders and hips lower together.",
-  ),
+  {
+    ...custom(
+      "pushup",
+      "Push-up",
+      gym,
+      "Chest & arms",
+      -79,
+      1,
+      "Track the elbow as it bends back and out. The chest and hips move together while the hands stay planted.",
+    ),
+    start: 0,
+    phases: pushPhases,
+  },
   custom(
     "hinge",
     "Hip hinge",
@@ -746,6 +819,7 @@ export const viewAngle = (triplet, camera) =>
     }),
   );
 export function describe(m, t) {
+  if (m.phases) return m.phases.findLast((p) => p.at <= t)?.name;
   if (m.id === "sprint" || m.id === "run" || m.id === "walk")
     return ["First step", "Mid-stride", "Second step", "Recovery"][
       Math.min(3, Math.floor(t * 4))

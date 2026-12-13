@@ -60,15 +60,22 @@ function decode() {
       side: DoubleSide,
       uniforms: {
         bones: { value: [] },
+        footRoll: { value: 0 },
+        toes: { value: [] },
         layer: { value: layer },
         coloured: { value: 0 },
         picking: { value: 0 },
         selected: { value: 0 },
       },
       vertexShader: `
- uniform mat4 bones[15];attribute vec3 rig,tint;attribute float uid;varying float part;varying vec3 N,C;
+ uniform mat4 bones[15],toes[2];uniform float footRoll;attribute vec3 rig,tint;attribute float uid;varying float part;varying vec3 N,C;
  void main(){
  mat4 skin=bones[int(rig.x)]*(1.-rig.z)+bones[int(rig.y)]*rig.z;
+ if(footRoll>.5 && (rig.x==5. || rig.x==11.)){
+   float forward=dot(vec2(abs(position.x)-.073,position.z+.003),vec2(.422618,.906308));
+   float weight=smoothstep(.092,.133,forward);
+   skin=skin*(1.-weight)+toes[rig.x==5.?0:1]*weight;
+ }
  part=uid;N=normalMatrix*mat3(skin)*normal;C=tint;
  gl_Position=projectionMatrix*modelViewMatrix*skin*vec4(position,1.);
  }`,
@@ -292,6 +299,8 @@ export class Studio {
       const u = layers[i].material.uniforms;
       u.selected.value = duo || thumb ? 0 : this.selected;
       u.bones.value = pose.matrices;
+      u.footRoll.value = pose.forefeet ? 1 : 0;
+      u.toes.value = pose.forefeet || [pose.matrices[5], pose.matrices[11]];
       u.coloured.value = layer === 1 ? 1 : 0;
       layers[i].material.uniformsNeedUpdate = true;
     }
@@ -398,9 +407,22 @@ export class Studio {
     g.shadowBlur = 0;
     dot(B, 4.3, accent);
     if (!duo && w > 320) {
-      const dir = B[0] > w / 2 ? 1 : -1;
+      const dir =
+        clip.id === "pushup"
+          ? xy(j[2])[0] > w / 2
+            ? -1
+            : 1
+          : B[0] > w / 2
+            ? 1
+            : -1;
       const x = clamp(B[0] + dir * (radius + 56), 38, w - 82),
-        y = clamp(B[1] - 49, 44, h - 55);
+        y = clamp(
+          clip.id === "pushup"
+            ? Math.min(B[1] - 55, xy(j[2])[1] - 48)
+            : B[1] - 49,
+          44,
+          h - 55,
+        );
       const value = lab ? this.projected : angle(pose, metric, left);
       line([B, [(B[0] + x) * 0.5, y], [x, y]], colour(accent, 0.82), 1);
       g.fillStyle = "#10190ff0";

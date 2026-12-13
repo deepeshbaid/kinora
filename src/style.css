@@ -374,13 +374,13 @@ select {
 }
 #viewActions button,
 #zoom,
-#trails {
+#addMove {
   background: #171b22bb;
   border: 1px solid #ffffff20;
   color: #e2e6ec;
 }
 #viewActions button:hover,
-#trails:hover {
+#addMove:hover {
   background: #343943;
 }
 #screen {
@@ -427,7 +427,7 @@ select {
   border-radius: 0 0 9px 9px;
 }
 #layers,
-#trails,
+#addMove,
 .tip {
   position: absolute;
   z-index: 3;
@@ -454,11 +454,11 @@ select {
 #layers [aria-pressed="true"] svg {
   color: var(--green);
 }
-#trails {
+#addMove {
   right: 4%;
   bottom: 25px;
 }
-#trails[aria-pressed="true"],
+#addMove[aria-pressed="true"],
 #loop[aria-pressed="true"] {
   color: var(--green);
 }
@@ -995,7 +995,7 @@ body[data-mode="explore"] .tip {
     padding: 9px;
     font-size: 11px;
   }
-  #trails {
+  #addMove {
     bottom: 81px;
   }
   #filters button {
@@ -1106,7 +1106,7 @@ body[data-mode="explore"] .tip {
   #head {
     top: 18px;
   }
-  #trails {
+  #addMove {
     right: 12px;
     bottom: 80px;
   }
@@ -1283,5 +1283,358 @@ body[data-mode="explore"] .tip {
   #head h1 {
     max-width: 190px;
     font-size: 21px;
+  }
+}
+#introBar {
+  background: #14191a;
+  border-bottom: 1px solid #2b3234;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  color: #ccd1d6;
+  font-size: 12px;
+  padding: 3px 14px;
+}
+#tour,
+#addMove,
+#teach {
+  color: var(--green);
+  font-size: 12px;
+  white-space: nowrap;
+}
+#tour svg,
+#teach svg,
+#addMove svg {
+  width: 15px;
+  height: 15px;
+}
+#total:empty {
+  display: none;
+}
+#total {
+  background: #16230fbf;
+  color: white;
+  min-width: 19px;
+  border-radius: 15px;
+  text-align: center;
+  font-size: 11px;
+  padding: 2px 4px;
+}
+.tools {
+  gap: 6px;
+}
+#analyse {
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+#cueCard {
+  padding: 12px 15px 16px;
+  background: linear-gradient(105deg, #202a20, #191e1e);
+  border: 1px solid #384431;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+#cueCard b {
+  font-size: 12px;
+  color: #cfdda9;
+}
+#teach {
+  font-size: 11px;
+  padding: 6px 0;
+  gap: 4px;
+}
+#teach[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+#cueCard strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  margin-top: 6px;
+  line-height: 1.55;
+}
+#steps p {
+  color: #c6cec4;
+  margin: 10px 0 0;
+}
+#steps .segment {
+  margin-top: 12px;
+}
+#steps button {
+  padding: 8px 4px;
+  font-size: 11px;
+}
+#steps [aria-pressed="true"] {
+  color: var(--green);
+}
+#addMove {
+  background: #152015ed;
+  border-color: #bfea8848;
+  gap: 6px;
+}
+#addMove:hover {
+  background: #2f4028;
+}
+.tour {
+  width: 100%;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 500;
+  line-height: 1.6;
+  padding: 14px 4px;
+}
+.tour strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.tour svg {
+  color: var(--green);
+}
+#live,
+body.coaching #info,
+body.coaching #library,
+body.coaching header,
+body.coaching #addMove,
+body.coaching #expand,
+body.coaching #introBar,
+body.expanded #introBar {
+  display: none;
+}
+body.coaching main {
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 540px);
+}
+body.coaching #live {
+  display: block;
+  overflow: auto;
+  padding: clamp(18px, 2.2vw, 42px);
+  order: 2;
+  border-left: 1px solid var(--line);
+}
+progress {
+  width: 100%;
+  accent-color: var(--green);
+  height: 10px;
+  margin: 12px 0 4px;
+}
+#live h2 {
+  font-size: clamp(23px, 2vw, 36px);
+  margin: 5vh 0 14px;
+  letter-spacing: -0.8px;
+}
+#live .big {
+  font-size: clamp(50px, 5vw, 84px);
+  margin: 12px 0;
+}
+#spoken {
+  font-size: clamp(18px, 1.6vw, 27px);
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 18px 0;
+}
+#live .accent {
+  padding: 18px;
+  font-size: 17px;
+}
+#live p {
+  font-size: 14px;
+}
+.recap {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.picker,
+.planBtns {
+  gap: 10px;
+}
+.picker {
+  margin: 16px 0;
+}
+#pick {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+}
+#append,
+#download {
+  border: 1px solid #3b424c;
+  color: var(--green);
+  padding: 12px;
+}
+.exercise {
+  padding: 12px 16px 16px;
+  background: #1c2128;
+  border: 1px solid #343941;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.exercise label {
+  font-size: 12px;
+  color: #b9c1ce;
+  display: block;
+  margin-top: 8px;
+}
+.exercise input {
+  margin-top: 5px;
+  font-size: 14px;
+  color: white;
+  border-radius: 8px;
+  background: #101216;
+  border: 1px solid #353b45;
+  padding: 9px;
+  width: 100%;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.planBtns {
+  position: sticky;
+  bottom: -23px;
+  background: #14171dfc;
+  border-top: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+#storeMsg {
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  #steps:not([hidden]),
+  .exercise,
+  #live h2,
+  #cueCard {
+    animation: arrive 0.22s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@media (max-width: 1520px) {
+  #addMove {
+    bottom: 78px;
+  }
+  .tip {
+    bottom: 88px;
+  }
+}
+@media (max-width: 1170px) {
+  #guide span {
+    display: none;
+  }
+  .tools button {
+    padding: 10px;
+  }
+  nav {
+    gap: 5px;
+  }
+}
+@media (max-width: 1020px) {
+  #analyse span {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  #introBar {
+    font-size: 11px;
+    line-height: 1.45;
+    padding-block: 7px;
+    gap: 6px;
+  }
+  #tour {
+    font-size: 11px;
+    padding: 7px 0;
+  }
+  body.coaching #viewer {
+    min-height: clamp(315px, 44svh, 520px);
+  }
+  #live h2 {
+    margin: 10px 0;
+  }
+  #spoken {
+    margin: 10px 0;
+  }
+  body.coaching #live {
+    overflow: visible;
+  }
+  #live .big {
+    font-size: 40px;
+    margin: 4px 0;
+  }
+  #live progress {
+    margin: 3px 0;
+  }
+}
+@media (min-width: 561px) and (max-width: 950px) {
+  #analyse span,
+  #guide span {
+    display: inline;
+  }
+}
+@media (max-width: 560px) {
+  .tools {
+    gap: 3px;
+  }
+  .tools button,
+  #analyse {
+    padding: 9px;
+    gap: 5px;
+  }
+  #analyse {
+    border: 0;
+  }
+  #tour svg,
+  #session svg {
+    display: none;
+  }
+  #addMove {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .tip {
+    max-width: 112px;
+    bottom: 80px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  .planBtns {
+    bottom: -16px;
+  }
+  .planBtns button,
+  #download {
+    font-size: 12px;
+    padding: 12px 6px;
+  }
+  .exercise {
+    padding: 10px;
+  }
+  .exercise .ic {
+    width: 30px;
+  }
+  .exercise input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  header {
+    padding-inline: 10px;
+  }
+  .tools button,
+  #analyse {
+    padding: 8px 6px;
+  }
+  .planBtns svg {
+    display: none;
   }
 }

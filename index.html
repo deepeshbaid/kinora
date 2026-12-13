@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:;style-src 'unsafe-inline'; font-src data:; img-src data: blob:;connect-src blob: data:;media-src blob:;worker-src blob:">
-<title>Kinora · Movement Studio</title>
+<title>Kinora · 3D Movement Studio for Trainers</title>
+<meta name="description" content="Demonstrate exercises in 3D, compare technique and coach a session. No login, camera or personal footage required.">
 <style>@@STYLE@@</style>
 </head>
 <body>
 <header>
 <button id="brand" aria-label="Kinora home"><svg viewBox="0 0 44 38" fill="currentColor"><path d="M9 3h10L10 35H0zm13 0h9l-4 13L42 3H31L15 19l8 16h13L25 19l-10 1z"/><path d="M18 18 33 3h10L26 20z"/></svg>Kinora</button>
 <nav><button data-mode="explore"><i data-i="Compass"></i>Explore</button><button data-mode="compare"><i data-i="Columns2"></i>Compare</button><button data-mode="lab"><i data-i="ScanLine"></i>Camera lab</button><button data-mode="quiz"><i data-i="Trophy"></i>Challenge</button></nav>
-<div class="tools"><button id="guide" class="ic" aria-label="Guide and credits" title="Guide and credits"><i data-i="CircleHelp"></i></button><button id="analyse" class="accent"><i data-i="Upload"></i>Analyse video</button></div>
+<div class="tools"><button id="guide" aria-label="Guide and credits" title="Guide and credits"><i data-i="CircleHelp"></i><span>Guide</span></button><button id="analyse" title="Analyse video" aria-label="Analyse video"><i data-i="ScanLine"></i><span>Analyse video</span></button><button id="session" class="accent"><i data-i="ClipboardList"></i>Session <span id="total"></span></button></div>
 </header>
+<div id="introBar"><span id="purpose"></span><button id="tour">Why Kinora? <i data-i="ArrowRight"></i></button></div>
 <main>
 <aside id="library">
 <div class="row spaced"><h2>Movements <span class="count" id="count"></span></h2><button title="Search movements" class="ic" aria-label="Search movements" id="searchBtn"><i data-i="Search"></i></button></div>
@@ -32,7 +34,7 @@
 <div id="zoom" class="stack"><button id="plus" class="ic" aria-label="Zoom in" title="Zoom in"><i data-i="Plus"></i></button><button id="minus" class="ic" aria-label="Zoom out" title="Zoom out"><i data-i="Minus"></i></button></div>
 <div class="tip"><i data-i="Orbit"></i><span id="hint">Drag to rotate</span></div>
 <div id="layers" class="row"><button><i data-i="PersonStanding"></i>Body</button><button><i data-i="BicepsFlexed"></i>Muscle</button><button><i data-i="Bone"></i>Skeleton</button><button><i data-i="Waypoints"></i>Joints</button></div>
-<button id="trails" title="Toggle wrist and ankle trails" class="ic" aria-label="Toggle wrist and ankle trails"><i data-i="Spline"></i></button>
+<button id="addMove"><i data-i="Plus"></i>Add to session</button>
 </div>
 <div id="transport">
 <div class="row spaced"><div class="row player">
@@ -43,7 +45,7 @@
 <div id="phases" class="row"></div>
 </div>
 </section>
-<aside id="info"></aside>
+<aside id="info"></aside><aside id="live"></aside>
 </main>
 <dialog id="dialog"><div class="row spaced dh"><h2 id="dialogTitle"></h2><button id="close" class="ic" aria-label="Close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
 <div id="fatal" hidden></div>

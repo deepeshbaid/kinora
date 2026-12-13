@@ -1,3 +1,5 @@
+import { sessionTools } from "./session.js";
+import { cueCard, instructions, guideHTML } from "./coach.js";
 import { Studio } from "./render.js";
 import {
   angle,
@@ -31,7 +33,11 @@ import {
   BicepsFlexed,
   Bone,
   Waypoints,
-  Spline,
+  ClipboardList,
+  ArrowDown,
+  ArrowUp,
+  Download,
+  Trash2,
   StepBack,
   StepForward,
   Repeat2,
@@ -73,7 +79,11 @@ const icons = {
   BicepsFlexed,
   Bone,
   Waypoints,
-  Spline,
+  ClipboardList,
+  ArrowDown,
+  ArrowUp,
+  Download,
+  Trash2,
   StepBack,
   StepForward,
   Repeat2,
@@ -127,7 +137,6 @@ let mode = "explore",
   metric = 0,
   t = clip.start,
   layer = 0,
-  trail = false,
   playing = false,
   loop = true,
   speed = 0.25,
@@ -151,11 +160,25 @@ let quiz,
 const stage = $("screen");
 function list() {
   const term = $("search").value.toLowerCase().trim();
-  const matches = library.filter(
-    (m) =>
-      (filter === "All" || m.type === filter) &&
-      (m.name + " " + m.cat).toLowerCase().includes(term),
-  );
+  const priority = [
+    "sprint",
+    "squat",
+    "pushup",
+    "hinge",
+    "row",
+    "press",
+    "warrior",
+    "run",
+  ];
+  const order = (m) =>
+    priority.includes(m.id) ? priority.indexOf(m.id) : priority.length;
+  const matches = [...library]
+    .sort((a, b) => order(a) - order(b))
+    .filter(
+      (m) =>
+        (filter === "All" || m.type === filter) &&
+        (m.name + " " + m.cat).toLowerCase().includes(term),
+    );
   $("count").textContent = matches.length;
   $("list").innerHTML =
     matches
@@ -210,6 +233,7 @@ $("search").oninput = list;
 function play(value) {
   playing = value;
   if (playing && t >= 1) t = 0;
+  if (playing) all("[data-freeze]").forEach((btn) => active(btn, false));
   $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
   $("play").title = playing ? "Pause · Space" : "Play · Space";
   if ($("play").dataset.iName !== (playing ? "Pause" : "Play"))
@@ -262,11 +286,25 @@ on("loop", () => {
   loop = !loop;
   active($("loop"), loop);
 });
-on("trails", () => {
-  trail = !trail;
-  active($("trails"), trail);
-  dirty = true;
+const sessions = sessionTools({
+  dialog,
+  decorate,
+  showDemo(m) {
+    if (mode !== "explore") change("explore");
+    expand(false);
+    selectClip(m);
+    t = 0;
+    loop = true;
+    active($("loop"), true);
+    speed = m.type === "Sport" ? 0.5 : 1;
+    $("speed").value = speed === 1 ? "1" : ".5";
+    play(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  },
+  pauseDemo: () => play(false),
+  leaveDemo: () => change("explore"),
 });
+on("session", sessions.open);
+on("addMove", () => sessions.add(clip.id));
 $("speed").onchange = (e) => (speed = +e.target.value);
 $("seek").oninput = (e) => seek(+e.target.value / 1000);
 stage.onwheel = (e) => {
@@ -354,7 +392,8 @@ document.addEventListener("keydown", (e) => {
 function selectClip(m) {
   clearPart();
   saved = clip = m;
-  left = ["tree", "warrior"].includes(m.id);
+  $("info").scrollTop = 0;
+  left = ["tree", "warrior", "balance"].includes(m.id);
   metric = m.metric;
   t = m.start;
   if (other === m) other = byId(m.id === "run" ? "sprint" : "run");
@@ -368,11 +407,11 @@ function change(next) {
   expand(false);
   mode = next;
   document.body.dataset.mode = mode;
+  $("info").scrollTop = 0;
   all("nav button").forEach((b) => active(b, b.dataset.mode === mode));
   play(false);
   setLayer(0);
-  trail = false;
-  active($("trails"), false);
+  text("purpose", instructions[mode]);
   if (mode === "quiz") {
     startQuiz();
     return;
@@ -387,7 +426,7 @@ function change(next) {
   } else {
     clip = saved;
     t = clip.start;
-    left = ["warrior", "tree"].includes(clip.id);
+    left = ["tree", "warrior", "balance"].includes(clip.id);
     metric = clip.metric;
     if (mode === "compare")
       other = byId(
@@ -443,9 +482,9 @@ function layout() {
     test
       ? "Guess the movement"
       : lab
-        ? "The camera lies"
+        ? "Perspective check"
         : duo
-          ? "Movement DNA"
+          ? "Side by side"
           : clip.name,
   );
   $("two").hidden = !duo;
@@ -453,7 +492,7 @@ function layout() {
     $("two").innerHTML =
       "<div>" + clip.name + "</div><div>" + other.name + "</div>";
   $("layers").hidden = test && !answered;
-  $("trails").hidden = test && !answered;
+  $("addMove").hidden = mode !== "explore";
   const cycle = ["sprint", "walk", "run"].includes(clip.id);
   const labels =
     duo || test
@@ -509,6 +548,7 @@ function insights() {
     "Upper arm relative to the side of the trunk. Overhead is near 180°.",
   ];
   $("info").innerHTML =
+    (duo ? "" : cueCard(clip)) +
     '<div class="heading"><h2>' +
     icon(duo ? "Columns2" : "Activity") +
     (duo ? "Compare motions" : "Joint insights") +
@@ -553,6 +593,22 @@ function insights() {
     icon("BookOpen") +
     (duo ? "Sources and timing" : provenance(clip)) +
     "</button>";
+  if (!duo) {
+    on("teach", () => {
+      $("steps").hidden = !$("steps").hidden;
+      $("teach").setAttribute("aria-expanded", !$("steps").hidden);
+      $("teach").firstChild.nodeValue = $("steps").hidden
+        ? "Show steps "
+        : "Hide steps ";
+    });
+    all("[data-freeze]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          seek(+b.dataset.freeze);
+          all("[data-freeze]").forEach((btn) => active(btn, btn === b));
+        }),
+    );
+  }
   graphs = [series(clip, metric, left)];
   if (duo) {
     graphs.push(series(other, metric, left));
@@ -561,7 +617,7 @@ function insights() {
       if (clip === other)
         other = byId(clip.id === "sprint" ? "walk" : "sprint");
       metric = clip.metric;
-      left = ["tree", "warrior"].includes(clip.id);
+      left = ["tree", "warrior", "balance"].includes(clip.id);
       reset();
       layout();
     };
@@ -821,7 +877,6 @@ function update() {
     metric,
     left,
     mark: mode !== "quiz" || !!answered,
-    trail,
     lab,
     duo,
     panX,
@@ -966,10 +1021,26 @@ function credits(duo = false) {
   $("legal").textContent = $("notices").textContent;
 }
 on("sources", () => credits());
+on("tour", () => $("guide").click());
 on("guide", () => {
-  dialog(
-    "Explore Kinora",
-    '<p>Choose a movement, press <strong>Play</strong>, then drag the athlete to rotate. Select a joint dot to see its angle. Click a visible muscle or bone to highlight it and see its name. Click the chart or timeline to jump to any moment.</p><h3>Viewer controls</h3><p>Use the scroll wheel or + and − to zoom. Shift-drag to pan. Use the arrow keys to step frames, Shift + arrows to rotate, and Escape to leave focus view. The curved path button traces one wrist and ankle.</p><h3>Try an experiment</h3><p>Compare two motions on the same timeline, explore perspective in Camera lab, or guess five recorded actions in Challenge. Analyse video runs locally and is optional.</p><button id="details" class="wide accent">View sources and licences</button>',
+  dialog("Why Kinora?", guideHTML);
+  on("tryPair", () => {
+    $("dialog").close();
+    saved = byId("squat");
+    change("explore");
+    change("compare");
+    other = byId("hinge");
+    t = 0.5;
+    layout();
+  });
+  all("[data-go]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        $("dialog").close();
+        const task = b.dataset.go;
+        if (task === "analyse" || task === "session") $(task).click();
+        else change(task);
+      }),
   );
   on("details", () => {
     $("dialog").close();

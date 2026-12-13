@@ -38,7 +38,7 @@ try {
           ),
       );
   assert.ok(await p.isHidden("#fatal"));
-  assert.equal(await p.locator(".item").count(), 17);
+  assert.equal(await p.locator(".item").count(), 30);
   assert.ok(
     await p.evaluate(() =>
       Array.from(document.images).every((i) => i.naturalWidth > 5),
@@ -57,7 +57,10 @@ try {
   await p.waitForTimeout(420);
   await click("#play");
   assert.notEqual(await p.inputValue("#seek"), "24");
-  await click("#trails");
+  await click("#teach");
+  await click("[data-freeze]:last-child");
+  await ready();
+  assert.equal(await p.inputValue("#seek"), "730");
   await click("#expand");
   await p.keyboard.press("Escape");
   await click("#searchBtn");
@@ -67,7 +70,7 @@ try {
   assert.equal(await txt("#title"), "Fast bowling");
   await click("#searchBtn");
   await click("#filters button:nth-child(3)");
-  assert.equal(await p.locator(".item").count(), 4);
+  assert.equal(await p.locator(".item").count(), 5);
   await click("[data-clip=tree]");
   await click("#sides button:last-child");
   await click("#explain");
@@ -143,6 +146,48 @@ try {
   await click("#close");
   console.log(
     "PASS all five challenge rounds, built-in pose inference, generated WebM decoding, seeking and invalid clip handling",
+  );
+  await click("#tour");
+  await click("#tryPair");
+  assert.equal(await p.inputValue("#second"), "hinge");
+  await click("[data-mode=explore]");
+  await click("#addMove");
+  await p.fill("[data-field=sets]", "1");
+  await p.fill("[data-field=cue]", "<test> custom cue");
+  await p.selectOption("#pick", "row");
+  await click("#append");
+  await click("[data-row='1'] [data-dir='-1']");
+  await p.fill('[data-row="0"] [data-field=sets]', "1");
+  await p.fill('[data-row="0"] [data-field=rest]', "4");
+  await click("#close");
+  await p.reload();
+  await click("#session");
+  const [sheet] = await Promise.all([
+    p.waitForEvent("download"),
+    click("#download"),
+  ]);
+  assert.match(
+    readFileSync(await sheet.path(), "utf8"),
+    /1\. Bent-over row[\s\S]*<test> custom cue/,
+  );
+  await click("#start");
+  assert.equal(await txt("#title"), "Bent-over row");
+  await click("#doneSet");
+  await click("#hold");
+  assert.equal(await txt("#hold"), "Resume timer");
+  await click("#undoSet");
+  await click("#doneSet");
+  await click("#skip");
+  assert.match(await txt("#spoken"), /<test> custom cue/);
+  await click("#doneSet");
+  assert.match(await txt("#live"), /Session complete/);
+  await click("#finish");
+  for (let i = 0; i < 2; i++) await click("[data-dir='0']");
+  await click("#starter");
+  assert.equal(await p.locator(".exercise").count(), 4);
+  await click("#close");
+  console.log(
+    "PASS trainer tour, session editing, storage, download, set logs, timer, undo, starter plan",
   );
   for (const width of [320, 375, 768, 960, 1280]) {
     await p.setViewportSize({ width, height: 800 });

@@ -228,7 +228,6 @@ export class Studio {
       metric = 0,
       left = false,
       mark = true,
-      trail = false,
       thumb = false,
       duo = false,
       lab = false,
@@ -351,22 +350,6 @@ export class Studio {
       }
       for (const q of j) dot(xy(q), scale * 0.022, "#203246", "#e2f2ff", 2);
     }
-    if (trail) {
-      for (const [i, c] of [
-        [left ? 5 : 11, accent],
-        [left ? 8 : 14, "#9bbdff"],
-      ]) {
-        let prev;
-        for (let a = 0; a <= 26; a++) {
-          const f = clamp(t - 0.32 + (0.32 * a) / 26);
-          const p = xy(sample(clip, f).joints[i]);
-          if (prev)
-            line([prev, p], colour(c, 0.08 + a * 0.026), 0.7 + a * 0.08);
-          prev = p;
-        }
-        dot(prev, 3, c);
-      }
-    }
     const triplet = points(pose, metric, left);
     this.projected = viewAngle(triplet, cam);
     if (!mark) return;
@@ -416,7 +399,7 @@ export class Studio {
     dot(B, 4.3, accent);
     if (!duo && w > 320) {
       const dir = B[0] > w / 2 ? 1 : -1;
-      const x = clamp(B[0] + dir * (radius + 56), 38, w - 38),
+      const x = clamp(B[0] + dir * (radius + 56), 38, w - 82),
         y = clamp(B[1] - 49, 44, h - 55);
       const value = lab ? this.projected : angle(pose, metric, left);
       line([B, [(B[0] + x) * 0.5, y], [x, y]], colour(accent, 0.82), 1);

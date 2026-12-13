@@ -24,7 +24,7 @@ test("Bend convention and degenerate inputs", () => {
   assert.equal(degrees(a, b, b), null);
 });
 test("Every pose retains segment lengths, finite angles and joint attachment", () => {
-  assert.equal(library.length, 17);
+  assert.equal(library.length, 30);
   for (const clip of [...library, ...challenges])
     for (let n = 0; n <= 60; n++) {
       const p = sample(clip, n / 60);
@@ -103,4 +103,38 @@ test("All anatomical mesh IDs point to complete indexed geometry", () => {
     off += n * 4;
   }
   assert.equal(off, d.length);
+});
+import { notes } from "../src/coach.js";
+import { restoreSession, sessionSheet } from "../src/session.js";
+test("Every demo has a coaching script, three stops and movement", () => {
+  assert.equal(new Set(library.map((c) => c.id)).size, library.length);
+  for (const clip of library) {
+    assert.equal(notes[clip.id].length, 6, clip.name);
+    const a = sample(clip, 0),
+      b = sample(clip, clip.start);
+    assert.ok(
+      a.joints.some((p, i) => p.distanceTo(b.joints[i]) > 0.015),
+      clip.name,
+    );
+  }
+});
+test("Push-up wrist height and elbow motion stay consistent with a floor demo", () => {
+  for (let i = 0; i <= 40; i++) {
+    const pose = sample(byId("pushup"), i / 40);
+    for (const j of [8, 14])
+      assert.ok(pose.joints[j].y > 0 && pose.joints[j].y < 0.08);
+  }
+  assert.ok(angle(sample(byId("pushup"), 0.5), 1) > 75);
+});
+test("Restore a bounded workout and export the trainer cue", () => {
+  const plan = restoreSession([
+    null,
+    { id: "invalid" },
+    { id: "squat", sets: -1, reps: 9999, rest: -24, cue: "Watch the hips" },
+  ]);
+  assert.deepEqual(plan, [
+    { id: "squat", sets: 1, reps: 200, rest: 0, cue: "Watch the hips" },
+  ]);
+  assert.match(sessionSheet(plan), /Watch the hips/);
+  assert.deepEqual(restoreSession("bad data"), []);
 });

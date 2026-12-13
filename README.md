@@ -1,0 +1,43 @@
+# Kinora · Movement Studio
+
+Explore a moving 3D anatomy model in your browser. Does a squat look shallower when viewed from the front? Camera lab lets you rotate one pose, compare projected and model angles, then run pose estimation on seven synthetic views.
+
+## Run the release
+
+Open **dist/Kinora.html** in current desktop Chrome with WebGL 2 enabled. No installation, camera, password, upload or connection is needed. The release embeds the meshes, movement clips, fonts, pose model and WebAssembly runtime. A computer with hardware acceleration is recommended.
+
+To build from the source repository or the source ZIP, install Node.js 22 or newer and use the following commands in the project folder.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Browse to [the local studio](http://127.0.0.1:4185/) or open the built HTML. The repository's root index.html is a build template. Only npm ci needs internet for a normal local build.
+
+## Quick tour
+
+- **Explore** has 17 movements across sport, yoga and fitness. Drag to rotate, Shift-drag to pan, scroll to zoom, or use the viewer buttons. Play at a chosen speed. Click a joint dot or an angle, change sides, and scrub the chart. Switch layers to inspect muscles, bones and joints. Click a visible surface to highlight its structure. Use left and right arrows for stepping and Shift with arrows for rotation.
+- **Compare** lets you pick two movements with one shared playhead. Both use normalized progress from 0 to 100 percent, so phases are not guaranteed to line up. The curves use the same vertical scale. The time displayed for authored poses is animation time.
+- **Camera lab** freezes a squat at adjustable depth. Compare side and front views. Select **Test AI across 7 views** to run local inference and download the table. 90° is a side view and 0° is a front view. The test uses a level camera independent of the interactive camera tilt.
+- **Challenge** gives five unlabeled motion clips. A nearest-neighbour classifier uses eight joint angle sequences sampled at 32 positions, dynamic time warping and one separate reference recording per class. A lower distance means a closer template. It does not predict your personal sport.
+- **Analyse video** works with the built-in synthetic squat or a short browser-decodable video of one person, up to 30 seconds and 100 MB. Select a frame and the nearer side. The browser estimates three angles using 2D pixel coordinates. Values are hidden when any contributing landmark is absent, offscreen or below 0.6 visibility. The model is loaded locally. Clips stay in browser memory and object URLs are released when the dialog closes.
+
+## Accuracy boundaries
+
+This is an educational prototype. Seven library movements are retargeted from recorded motion. The sprint, cricket bowling, tennis serve and yoga and fitness exercises are authored illustrations. Select the source label for the active movement. The rig has 15 main segments and 634 drawable structures, some internal or occluded. It approximates soft tissue, wrist and finger posture, shoulder girdle motion and floor contact. It removes travel and assumes a common body size. Equipment is omitted. No forces, muscle activation, injury risk or clinical outcomes are measured.
+
+Bend uses the angle between consecutive segment directions with a straight line at 0°. Hip and shoulder values use the same-side trunk as a reference. The drawn arc is a flat projection. Explore and Compare display the 3D value. Camera lab distinguishes rig geometry, the projected angle and the estimate made by MediaPipe from pixels. All three can differ. Tests on synthetic data do not establish accuracy on real people.
+
+## Verification and asset preparation
+
+Run `npm run check` to build, run Node tests and verify the packaged offline app using Playwright with Chrome. Set BROWSER_CHANNEL to chromium after installing Playwright Chromium if Chrome is unavailable. The workflow in .github/workflows/check.yml prepares a runnable artifact. See [EVIDENCE.md](EVIDENCE.md) for scope and limitations.
+
+Prepared data is committed. For optional regeneration, `npm run capture` downloads ASF/AMC files from Carnegie Mellon with curl, `npm run mesh` simplifies and rigs the anatomy mesh, and `node tools/preview.js 17` renders the thumbnails with a local Chrome installation. Run the build again after changing assets.
+
+## Credits
+
+- [Écorché by Charleeh](https://github.com/Charleeh/ecorche) from BodyParts3D © The Database Center for Life Science and Z-Anatomy by Gauthier Kervyn. The original mesh, simplified and rigged geometry, anatomical renders including thumbnails, and tests/squat.webm are under [CC BY-SA 4.0](assets/CC-BY-SA-4.0.txt). See [attribution](assets/ATTRIBUTION.md). Kinora added geometry simplification, bindings, motion, highlighting and new shading.
+- The data used in this project was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/). The database was created with funding from NSF EIA-0196217. Trials 07, 09, 10 and 124 are sampled at 30 Hz and converted to orientations by tools/capture.js.
+- [Google MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) uses the [Lite float16 v1 model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task). The build includes third-party notices, Three.js, Lucide and Plus Jakarta Sans. See Guide → View sources and licences in the viewer.

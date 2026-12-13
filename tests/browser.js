@@ -1,0 +1,164 @@
+import { chromium } from "playwright";
+import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || "chrome",
+  args: ["--enable-unsafe-swiftshader"],
+});
+const errors = [];
+try {
+  const p = await browser.newPage({
+    reducedMotion: "reduce",
+    viewport: { width: 1366, height: 768 },
+  });
+  p.setDefaultTimeout(12000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("request", (r) => {
+    if (/^https?:/.test(r.url())) errors.push(r.url());
+  });
+  p.on("console", (m) => {
+    if (
+      m.type() === "error" &&
+      !m.text().includes("feedback_manager") &&
+      !m.text().startsWith("INFO: Created TensorFlow Lite XNNPACK")
+    )
+      errors.push(m.text().slice(0, 180));
+  });
+  await p.context().setOffline(true);
+  await p.goto(pathToFileURL("dist/Kinora.html").href);
+  await p.evaluate(() => document.fonts.ready);
+  const click = (s) => p.click(s),
+    txt = (s) => p.innerText(s),
+    ready = () =>
+      p.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+  assert.ok(await p.isHidden("#fatal"));
+  assert.equal(await p.locator(".item").count(), 17);
+  assert.ok(
+    await p.evaluate(() =>
+      Array.from(document.images).every((i) => i.naturalWidth > 5),
+    ),
+  );
+  await click("#layers button:nth-child(2)");
+  await ready();
+  const b = await p.locator("#screen").boundingBox();
+  await p.mouse.click(b.x + b.width * 0.52, b.y + b.height * 0.36);
+  assert.ok((await txt("#part")).includes("Right"));
+  await click("#structure");
+  await click("#layers button:nth-child(3)");
+  await click("#layers button:nth-child(4)");
+  await click("#layers button:first-child");
+  await click("#play");
+  await p.waitForTimeout(420);
+  await click("#play");
+  assert.notEqual(await p.inputValue("#seek"), "24");
+  await click("#trails");
+  await click("#expand");
+  await p.keyboard.press("Escape");
+  await click("#searchBtn");
+  await p.fill("#search", "bowl");
+  assert.equal(await p.locator(".item").count(), 1);
+  await click(".item");
+  assert.equal(await txt("#title"), "Fast bowling");
+  await click("#searchBtn");
+  await click("#filters button:nth-child(3)");
+  assert.equal(await p.locator(".item").count(), 4);
+  await click("[data-clip=tree]");
+  await click("#sides button:last-child");
+  await click("#explain");
+  await click("#close");
+  console.log(
+    "PASS offline launch, thumbnails, anatomy picking, layers, playback, filters, joint selection",
+  );
+  await click("[data-mode=compare]");
+  await p.selectOption("#one", "squat");
+  await p.selectOption("#second", "chair");
+  await p.fill("#seek", "450");
+  await ready();
+  assert.notEqual(await txt("#current"), await txt("#current2"));
+  await click("[data-mode=lab]");
+  await ready();
+  const stored = await txt("#truth"),
+    side = await txt("#apparent");
+  await click(".buttons button:last-child");
+  await ready();
+  assert.equal(await txt("#truth"), stored);
+  assert.notEqual(await txt("#apparent"), side);
+  await click("#aiTest");
+  await p.waitForSelector("#csv:enabled");
+  assert.equal(await p.locator("#views tr").count(), 7);
+  assert.match(await txt("#result"), /of 7 views measured/);
+  const [file] = await Promise.all([p.waitForEvent("download"), click("#csv")]);
+  assert.equal(
+    readFileSync(await file.path(), "utf8")
+      .trim()
+      .split("\n").length,
+    8,
+  );
+  console.log(
+    "PASS synced comparison, projection, benchmark CSV.",
+    await txt("#result"),
+  );
+  await click("#close");
+  await click("[data-mode=quiz]");
+  for (let i = 0; i < 5; i++) {
+    await click(".guess:first-of-type");
+    assert.ok(await p.isVisible("#advance"));
+    await click("#advance");
+  }
+  assert.equal(await txt("#dialogTitle"), "Final score");
+  await click("#return");
+  await click("#analyse");
+  await click("#example");
+  await p.waitForSelector("#report b");
+  assert.match(await txt("#report"), /Rig 3D/);
+  await p.fill("#pointer", "25");
+  await ready();
+  assert.match(await txt("#at"), /25%/);
+  await p.selectOption("#sideSelect", "0");
+  await p.setInputFiles("#file", "tests/squat.webm");
+  await p.waitForFunction(() =>
+    document.querySelector("#at").textContent.includes(" s / "),
+  );
+  await p.fill("#pointer", "50");
+  await p.waitForFunction(
+    () => parseFloat(document.querySelector("#at").textContent) > 0.7,
+  );
+  await p.selectOption("#sideSelect", "1");
+  assert.match(await txt("#report"), /\d+°/);
+  assert.doesNotMatch(await txt("#report"), /Rig/);
+  await p.setInputFiles("#file", {
+    name: "invalid.webm",
+    mimeType: "video/webm",
+    buffer: Buffer.from("bad"),
+  });
+  await p.waitForFunction(() =>
+    document.querySelector("#msg").innerText.startsWith("Could not read"),
+  );
+  await click("#close");
+  console.log(
+    "PASS all five challenge rounds, built-in pose inference, generated WebM decoding, seeking and invalid clip handling",
+  );
+  for (const width of [320, 375, 768, 960, 1280]) {
+    await p.setViewportSize({ width, height: 800 });
+    for (const mode of ["explore", "compare", "lab", "quiz"]) {
+      await click("[data-mode=" + mode + "]");
+      await ready();
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+        width + "px overflow " + mode,
+      );
+    }
+  }
+  console.log("PASS four modes at five widths");
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

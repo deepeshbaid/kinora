@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:;style-src 'unsafe-inline'; font-src data:; img-src data: blob:;connect-src blob: data:;media-src blob:;worker-src blob:">
+<title>Kinora · Movement Studio</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>
+<button id="brand" aria-label="Kinora home"><svg viewBox="0 0 44 38" fill="currentColor"><path d="M9 3h10L10 35H0zm13 0h9l-4 13L42 3H31L15 19l8 16h13L25 19l-10 1z"/><path d="M18 18 33 3h10L26 20z"/></svg>Kinora</button>
+<nav><button data-mode="explore"><i data-i="Compass"></i>Explore</button><button data-mode="compare"><i data-i="Columns2"></i>Compare</button><button data-mode="lab"><i data-i="ScanLine"></i>Camera lab</button><button data-mode="quiz"><i data-i="Trophy"></i>Challenge</button></nav>
+<div class="tools"><button id="guide" class="ic" aria-label="Guide and credits" title="Guide and credits"><i data-i="CircleHelp"></i></button><button id="analyse" class="accent"><i data-i="Upload"></i>Analyse video</button></div>
+</header>
+<main>
+<aside id="library">
+<div class="row spaced"><h2>Movements <span class="count" id="count"></span></h2><button title="Search movements" class="ic" aria-label="Search movements" id="searchBtn"><i data-i="Search"></i></button></div>
+<input type="search" id="search" placeholder="Find a movement" aria-label="Search library" hidden>
+<div id="filters" class="row"><button>All</button><button>Sport</button><button>Yoga</button><button>Fitness</button></div>
+<div id="list"></div>
+<div class="libraryFooter"><button id="sources"><i data-i="BookOpen"></i> About the movements</button></div>
+</aside>
+<section id="stage">
+<div id="viewer">
+<div id="head" class="row spaced"><div><div id="tag"></div><h1 id="title">Sprint</h1></div><div id="viewActions" class="row"><button class="ic" id="reset" title="Reset view" aria-label="Reset view"><i data-i="RotateCcw"></i></button><button class="ic" id="expand" title="Expand viewer" aria-label="Expand viewer"><i data-i="Maximize"></i></button></div></div>
+<div id="two" hidden></div>
+<div id="screen" tabindex="0" aria-label="Movement viewer. Drag to rotate or use arrow keys. Press space for playback.">
+<canvas id="model"></canvas><canvas id="marks"></canvas>
+</div>
+<button id="structure" hidden title="Clear highlight"><span><small id="tissue"></small><strong id="part"></strong></span><i data-i="X"></i></button>
+<div id="zoom" class="stack"><button id="plus" class="ic" aria-label="Zoom in" title="Zoom in"><i data-i="Plus"></i></button><button id="minus" class="ic" aria-label="Zoom out" title="Zoom out"><i data-i="Minus"></i></button></div>
+<div class="tip"><i data-i="Orbit"></i><span id="hint">Drag to rotate</span></div>
+<div id="layers" class="row"><button><i data-i="PersonStanding"></i>Body</button><button><i data-i="BicepsFlexed"></i>Muscle</button><button><i data-i="Bone"></i>Skeleton</button><button><i data-i="Waypoints"></i>Joints</button></div>
+<button id="trails" title="Toggle wrist and ankle trails" class="ic" aria-label="Toggle wrist and ankle trails"><i data-i="Spline"></i></button>
+</div>
+<div id="transport">
+<div class="row spaced"><div class="row player">
+<button class="ic" id="prev" title="Previous frame" aria-label="Previous frame"><i data-i="StepBack"></i></button><button id="play" class="ic accent" aria-label="Play"></button><button class="ic" id="next" title="Next frame" aria-label="Next frame"><i data-i="StepForward"></i></button>
+<span id="time" class="mono"></span></div>
+<div class="row player"><button id="loop" class="ic" aria-label="Loop" title="Loop playback"><i data-i="Repeat2"></i></button><select id="speed" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></div></div>
+<div id="ticks"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Scrub movement"></div>
+<div id="phases" class="row"></div>
+</div>
+</section>
+<aside id="info"></aside>
+</main>
+<dialog id="dialog"><div class="row spaced dh"><h2 id="dialogTitle"></h2><button id="close" class="ic" aria-label="Close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
+<div id="fatal" hidden></div>
+<script id="notices" type="text/plain">@@NOTICES@@</script>
+<script id="loader" type="application/octet-stream">@@LOADER@@</script>
+<script id="wasm" type="application/octet-stream">@@WASM@@</script>
+<script id="task" type="application/octet-stream">@@TASK@@</script>
+<script>@@CODE@@</script>
+</body></html>

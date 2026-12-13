@@ -1,0 +1,106 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { OrthographicCamera, Vector3 as V } from "three";
+import {
+  sample,
+  library,
+  angle,
+  points,
+  viewAngle,
+  byId,
+  degrees,
+  parents,
+  bind,
+  rad,
+} from "../src/motion.js";
+import { predict, challenges, distance } from "../src/classifier.js";
+import atlas from "../assets/atlas.json" with { type: "json" };
+import { readFileSync } from "node:fs";
+test("Bend convention and degenerate inputs", () => {
+  const a = new V(0, 1, 0),
+    b = new V();
+  assert.equal(degrees(a, b, new V(0, -1, 0)), 0);
+  assert.equal(degrees(a, b, new V(1, 0, 0)), 90);
+  assert.equal(degrees(a, b, b), null);
+});
+test("Every pose retains segment lengths, finite angles and joint attachment", () => {
+  assert.equal(library.length, 17);
+  for (const clip of [...library, ...challenges])
+    for (let n = 0; n <= 60; n++) {
+      const p = sample(clip, n / 60);
+      for (let i = 1; i < 15; i++) {
+        const parent = parents[i];
+        assert.ok(
+          Math.abs(
+            p.joints[i].distanceTo(p.joints[parent]) -
+              bind[i].distanceTo(bind[parent]),
+          ) < 1e-6,
+          clip.id,
+        );
+        assert.ok(
+          bind[i].clone().applyMatrix4(p.matrices[i]).distanceTo(p.joints[i]) <
+            1e-6,
+        );
+      }
+      for (const l of [true, false])
+        for (let k = 0; k < 4; k++) {
+          const v = angle(p, k, l);
+          assert.ok(Number.isFinite(v) && v >= 0 && v <= 180, clip.id);
+        }
+    }
+});
+test("Orthographic angle responds to camera rotation with constant 3D geometry", () => {
+  const p = sample(byId("squat"), 0.5);
+  const a = angle(p, 0);
+  const cam = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  const result = [-90, -45, 0].map((t) => {
+    cam.position.set(Math.sin(t * rad), 0, Math.cos(t * rad));
+    cam.lookAt(0, 0, 0);
+    cam.updateMatrixWorld();
+    return viewAngle(points(p), cam);
+  });
+  assert.ok(Math.abs(result[0] - a) < 1);
+  assert.ok(result[1] > result[2] && result[1] < result[0]);
+  assert.equal(a, angle(p, 0));
+});
+test("Template matcher uses motion features and separate query captures", () => {
+  assert.equal(
+    distance(
+      [
+        [1, 2],
+        [3, 4],
+      ],
+      [
+        [1, 2],
+        [1, 2],
+        [3, 4],
+      ],
+    ),
+    0,
+  );
+  assert.equal(challenges.length, 8);
+  for (const c of challenges) {
+    assert.ok(!library.some((m) => m.take === c.take));
+    const r = predict({ ...c, id: "hidden", name: "hidden", cat: "hidden" });
+    assert.equal(r[0].name, c.name);
+  }
+});
+test("All anatomical mesh IDs point to complete indexed geometry", () => {
+  const d = readFileSync("assets/body.bin");
+  let off = 0;
+  assert.equal(atlas.length, 634);
+  for (let l = 0; l <= 1; l++) {
+    let prev = 0;
+    for (const row of atlas.filter((a) => a[3] === l)) {
+      assert.ok(row[4] > prev);
+      prev = row[4];
+    }
+    assert.equal(prev, d.readUInt32LE(off));
+    const n = d.readUInt32LE(off + 4);
+    assert.equal(n % 3, 0);
+    off += 8 + prev * 16;
+    for (let i = 0; i < n; i++) assert.ok(d.readUInt32LE(off + i * 4) < prev);
+    off += n * 4;
+  }
+  assert.equal(off, d.length);
+});

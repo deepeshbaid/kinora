@@ -133,7 +133,7 @@ test("Restore a bounded workout and export the trainer cue", () => {
     { id: "squat", sets: -1, reps: 9999, rest: -24, cue: "Watch the hips" },
   ]);
   assert.deepEqual(plan, [
-    { id: "squat", sets: 1, reps: 200, rest: 0, cue: "Watch the hips" },
+    { id: "squat", sets: 1, reps: 200, kg: 0, rest: 0, cue: "Watch the hips" },
   ]);
   assert.match(sessionSheet(plan), /Watch the hips/);
   assert.deepEqual(restoreSession("bad data"), []);

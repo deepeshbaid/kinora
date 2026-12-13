@@ -1488,7 +1488,7 @@ progress {
 }
 .numbers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 .planBtns {
@@ -1636,5 +1636,15 @@ progress {
   }
   .planBtns svg {
     display: none;
+  }
+}
+#live .weight {
+  font-size: 22px;
+  color: var(--cyan);
+}
+@media (max-width: 450px) {
+  .numbers {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 0;
   }
 }

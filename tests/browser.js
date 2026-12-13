@@ -153,6 +153,7 @@ try {
   await click("[data-mode=explore]");
   await click("#addMove");
   await p.fill("[data-field=sets]", "1");
+  await p.fill("[data-field=kg]", "12.5");
   await p.fill("[data-field=cue]", "<test> custom cue");
   await p.selectOption("#pick", "row");
   await click("#append");
@@ -178,6 +179,7 @@ try {
   await click("#undoSet");
   await click("#doneSet");
   await click("#skip");
+  assert.equal(await txt("#live .weight"), "12.5 kg");
   assert.match(await txt("#spoken"), /<test> custom cue/);
   await click("#doneSet");
   assert.match(await txt("#live"), /Session complete/);

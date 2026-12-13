@@ -6,11 +6,15 @@ const options = [...library]
   .sort((a, b) => a.name.localeCompare(b.name))
   .map((m) => `<option value="${m.id}">${m.name}</option>`)
   .join("");
-const defaults = { sets: 2, reps: 8, rest: 45 };
-const bounds = { sets: [1, 20], reps: [1, 200], rest: [0, 600] };
+const defaults = { sets: 2, reps: 8, kg: 0, rest: 45 };
+const bounds = { sets: [1, 20], reps: [1, 200], kg: [0, 999], rest: [0, 600] };
 function limit(field, n) {
   return clamp(
-    Number.isFinite(n) ? Math.round(n) : defaults[field],
+    Number.isFinite(n)
+      ? field === "kg"
+        ? Math.round(100 * n) / 100
+        : Math.round(n)
+      : defaults[field],
     ...bounds[field],
   );
 }
@@ -22,10 +26,12 @@ export function restoreSession(data) {
       id: row.id,
       sets: limit("sets", row.sets),
       reps: limit("reps", row.reps),
+      kg: limit("kg", row.kg),
       rest: limit("rest", row.rest),
       cue: typeof row.cue === "string" ? row.cue.slice(0, 120) : "",
     }));
 }
+const loadText = (r) => (r.kg ? " · " + r.kg + " kg" : "");
 export function sessionSheet(plan) {
   return [
     "KINORA  /  Session plan",
@@ -33,7 +39,14 @@ export function sessionSheet(plan) {
     ...plan.map((r, i) =>
       [
         i + 1 + ". " + byId(r.id).name,
-        r.sets + " sets x " + r.reps + " reps  ·  " + r.rest + " s rest",
+        r.sets +
+          " sets x " +
+          r.reps +
+          " reps" +
+          loadText(r) +
+          "  ·  " +
+          r.rest +
+          " s rest",
         "Cue — " + (r.cue || notes[r.id][0]),
         notes[r.id][1],
         Array(r.sets).fill("[   ]").join("  ") + "\n",
@@ -84,7 +97,7 @@ export function sessionTools({
     dialog(
       "Session builder",
       `
-      <p>Build a workout to demonstrate on screen. Adjust the example settings for your client. Log sets manually and time each rest.</p>
+      <p>Build a workout to demonstrate on screen. Adjust the example settings and leave kg at zero for unweighted movements. Log sets manually and time each rest.</p>
       <div class="row picker"><select aria-label="Add movement" id="pick">${options}</select><button id="append"><i data-i="Plus"></i>Add</button></div>
       ${plan.length ? "" : `<div class="panel"><h2>Try a starter session</h2><p>Squat, hip hinge, push-up and bent-over row. See how four movement patterns fit together.</p><button id="starter" class="accent wide">Load example</button></div>`}
       <div id="rows">${plan
@@ -97,7 +110,7 @@ export function sessionTools({
       <div class="numbers">${Object.keys(defaults)
         .map(
           (field, k) =>
-            `<label>${["Sets", "Reps", "Rest (s)"][k]}<input data-field="${field}" type="number" min="${bounds[field][0]}" max="${bounds[field][1]}" value="${r[field]}"></label>`,
+            `<label>${["Sets", "Reps", "Kg", "Rest (s)"][k]}<input data-field="${field}" type="number" step="${field === "kg" ? 0.01 : 1}" min="${bounds[field][0]}" max="${bounds[field][1]}" value="${r[field]}"></label>`,
         )
         .join("")}</div>
       <label>Coaching cue<input data-field="cue" maxlength="120" placeholder="${notes[r.id][0]}"></label></article>`,
@@ -187,7 +200,7 @@ export function sessionTools({
     if (index === queue.length) {
       pauseDemo();
       panel(`<h2>Session complete</h2><p>You logged ${queue.length} sets across ${plan.length} movements.</p>
-      ${plan.map((r) => `<div class="row spaced recap"><b>${byId(r.id).name}</b>${r.sets} × ${r.reps}</div>`).join("")}
+      ${plan.map((r) => `<div class="row spaced recap"><b>${byId(r.id).name}</b>${r.sets} × ${r.reps}${loadText(r)}</div>`).join("")}
       <button class="accent wide" id="finish">Back to plan</button>`);
       on("finish", exit);
       return;
@@ -196,7 +209,7 @@ export function sessionTools({
       movement = byId(row.id);
     showDemo(movement);
     panel(`<h2>${movement.name}</h2><div class="row spaced"><b>Set ${set} / ${row.sets}</b><small>Move ${i + 1} / ${plan.length}</small></div>
-      <div class="big">${row.reps} reps</div><strong id="spoken"></strong>
+      <div class="big">${row.reps} reps</div>${row.kg ? `<b class="weight">${row.kg} kg</b>` : ""}<strong id="spoken"></strong>
       <button class="accent wide" id="doneSet"><i data-i="Check"></i>Log set</button>
       <p>${index + 1 === queue.length ? "Last set" : row.rest + " s rest · Next up · " + byId(queue[index + 1].row.id).name}</p>
       <div class="panel"><b>Show your client</b><p>${notes[row.id][1]}</p><p>${movement.cue}</p></div>
@@ -212,7 +225,7 @@ export function sessionTools({
     pauseDemo();
     const next = queue[index];
     panel(`<h2>Rest</h2><div class="big" id="clock"></div>
-      <p>Up next · ${byId(next.row.id).name}<br>Set ${next.set} / ${next.row.sets} · ${next.row.reps} reps</p>
+      <p>Up next · ${byId(next.row.id).name}<br>Set ${next.set} / ${next.row.sets} · ${next.row.reps} reps${loadText(next.row)}</p>
       <button id="skip" class="wide accent">Skip rest</button>
       <button id="hold" class="wide">Pause timer</button><button id="undoSet" class="wide">Undo last set</button>`);
     let remaining = seconds * 1000,

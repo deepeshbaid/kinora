@@ -1022,16 +1022,19 @@ function credits(duo = false) {
 }
 on("sources", () => credits());
 on("tour", () => $("guide").click());
+function showComparison() {
+  saved = byId("squat");
+  change("explore");
+  change("compare");
+  other = byId("hinge");
+  t = 0.5;
+  layout();
+}
 on("guide", () => {
   dialog("Why Kinora?", guideHTML);
   on("tryPair", () => {
     $("dialog").close();
-    saved = byId("squat");
-    change("explore");
-    change("compare");
-    other = byId("hinge");
-    t = 0.5;
-    layout();
+    showComparison();
   });
   all("[data-go]").forEach(
     (b) =>
@@ -1057,7 +1060,12 @@ try {
   change("explore");
   new ResizeObserver(() => (dirty = true)).observe(stage);
   document.fonts.ready.then(() => (dirty = true));
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const destination = location.hash.slice(1);
+  if (destination === "squat-vs-hinge") showComparison();
+  else if (destination === "session") sessions.open();
+  else if (destination === "guide") $("guide").click();
+  else if (byId(destination)) selectClip(byId(destination));
+  else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     intro = true;
     play(true);
   }

@@ -34,7 +34,7 @@ try {
   p.on("pageerror", (e) => console.log(e.message.slice(0, 700)));
   p.on("console", (m) => console.log(m.text().slice(0, 500)));
   await p.goto(pathToFileURL("shots/preview.html").href);
-  for (let i = 0; i < +(process.argv[2] || 14); i++) {
+  for (let i = 0; i < +(process.argv[2] || 30); i++) {
     const url = await p.evaluate(
       ([i, run]) => {
         const img = document.createElement("img");

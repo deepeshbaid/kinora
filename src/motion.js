@@ -177,6 +177,62 @@ function designed(clip, t) {
         q[i + 2] = rot(74 * w, 68 * w, -28 * w);
       }
       arm(i + 3, rot(0, 0, s * (12 + 139 * w)), rot(0, 0, s * (12 + 194 * w)));
+    } else if (clip.id === "pushup") {
+      // Keep the wrists close to the floor as elbow flexion changes trunk height.
+      const u = 67 * w,
+        f = -14 * w;
+      const tilt =
+        Math.acos(
+          (0.283 * Math.cos(u * rad) +
+            0.23 * Math.cos(f * rad) +
+            0.035 -
+            0.185) /
+            1.319,
+        ) / rad;
+      q[0] = q[1] = q[2] = q[i] = q[i + 1] = rot(tilt);
+      q[i + 2] = rot(82);
+      arm(i + 3, rot(u, 0, s * 6), rot(f, 0, s * 3));
+      q[i + 5] = rot(-85);
+    } else if (["hinge", "row", "fly"].includes(clip.id)) {
+      const hinge = clip.id === "hinge",
+        depth = hinge ? w : 1;
+      q[0] = rot(39 * depth);
+      q[1] = q[2] = rot(56 * depth);
+      q[i] = rot(-17 * depth);
+      q[i + 1] = rot(5 * depth);
+      if (clip.id === "fly")
+        arm(i + 3, rot(0, 0, s * (9 + 75 * w)), rot(-10, 0, s * (10 + 64 * w)));
+      else if (hinge) arm(i + 3, rot(10 * w, 0, s * 9));
+      else arm(i + 3, rot(70 * w, 0, s * 12), rot(-12 * w, 0, s * 9));
+    } else if (clip.id === "press") {
+      arm(i + 3, rot(0, 0, s * (70 + 96 * w)), rot(0, 0, s * (162 + 16 * w)));
+    } else if (clip.id === "front") {
+      arm(i + 3, rot(-92 * w, 0, s * 6), rot(-6 - 92 * w, 0, s * 6));
+    } else if (clip.id === "extend") {
+      arm(i + 3, rot(-168, 0, s * 6), rot(-268 + 98 * w, 0, s * 7));
+    } else if (clip.id === "wide") {
+      q[0] = rot(14 * w);
+      q[1] = rot(26 * w);
+      q[2] = rot(6 * w);
+      q[i] = rot(-66 * w, s * 33, s * 14);
+      q[i + 1] = rot(26 * w, s * 33, s * 14);
+      q[i + 2] = rot(0, s * 33);
+      arm(i + 3, rot(-15 - 63 * w, 0, s * 8));
+    } else if (clip.id === "balance") {
+      q[0] = q[1] = q[2] = rot(78 * w);
+      if (i === 9) q[i] = q[i + 1] = q[i + 2] = rot(78 * w);
+      arm(i + 3, rot(0, 0, s * (10 + 80 * w)));
+    } else if (clip.id === "calf") {
+      q[i + 2] = rot(32 * w);
+      arm(i + 3, rot(0, 0, s * 10));
+    } else if (["drive", "legcurl", "sideleg"].includes(clip.id)) {
+      if (i === 9) {
+        if (clip.id === "drive") q[i] = rot(-92 * w);
+        if (clip.id === "legcurl") q[i + 1] = q[i + 2] = rot(105 * w);
+        if (clip.id === "sideleg")
+          q[i] = q[i + 1] = q[i + 2] = rot(0, 0, -40 * w);
+      }
+      arm(i + 3, rot(0, 0, s * (11 + 56 * w)));
     } else if (clip.keys) {
       const keys = clip.keys;
       let k = 0;
@@ -555,6 +611,123 @@ export const library = [
     16,
     3,
     "Observe arm elevation from the front. Rotate to see how a side view hides the arc.",
+  ),
+  custom(
+    "pushup",
+    "Push-up",
+    gym,
+    "Chest & arms",
+    -66,
+    1,
+    "Scrub from straight arms to bent elbows. The shoulders and hips lower together.",
+  ),
+  custom(
+    "hinge",
+    "Hip hinge",
+    gym,
+    "Hips & legs",
+    -72,
+    2,
+    "Compare with a squat. The trunk tips farther forward and the knees bend less.",
+  ),
+  custom(
+    "row",
+    "Bent-over row",
+    gym,
+    "Back & arms",
+    -50,
+    1,
+    "Follow the elbow behind the ribs as the wrist rises toward the torso.",
+  ),
+  custom(
+    "press",
+    "Overhead press",
+    gym,
+    "Shoulders",
+    16,
+    1,
+    "As the arms reach overhead, the elbows open. Watch the two paths from the front.",
+  ),
+  custom(
+    "wide",
+    "Wide squat",
+    gym,
+    "Lower body",
+    -27,
+    0,
+    "Rotate to the front and compare the outward path of both knees with the narrower squat.",
+  ),
+  custom(
+    "drive",
+    "Knee drive",
+    gym,
+    "Hips & balance",
+    -59,
+    2,
+    "The right thigh rises while the standing leg stays long. Follow the right hip angle.",
+  ),
+  custom(
+    "legcurl",
+    "Standing leg curl",
+    gym,
+    "Back of thigh",
+    -68,
+    0,
+    "Follow the right heel up behind the hip while the thigh stays in place.",
+  ),
+  custom(
+    "sideleg",
+    "Side leg lift",
+    gym,
+    "Outer hip",
+    -12,
+    2,
+    "From the front, track the right ankle out and back. Watch the level of the shoulders.",
+  ),
+  custom(
+    "fly",
+    "Reverse fly",
+    gym,
+    "Upper back",
+    -29,
+    3,
+    "With the trunk tipped forward, both elbows move out to the sides.",
+  ),
+  custom(
+    "front",
+    "Front raise",
+    gym,
+    "Shoulders",
+    -52,
+    3,
+    "Compare with a lateral raise. A similar elevation can follow a different path.",
+  ),
+  custom(
+    "extend",
+    "Triceps extension",
+    gym,
+    "Upper arms",
+    -63,
+    1,
+    "Watch the elbows open while the upper arms stay near the ears.",
+  ),
+  custom(
+    "calf",
+    "Calf raise",
+    gym,
+    "Lower legs",
+    -63,
+    0,
+    "Zoom in on the heels. The ankle movement lifts the body with almost no change in knee bend.",
+  ),
+  custom(
+    "balance",
+    "Warrior III",
+    yoga,
+    "Virabhadrasana III",
+    -66,
+    2,
+    "Switch to the left hip. Follow the trunk as it tilts forward and the right leg reaches back.",
   ),
 ];
 export const byId = (id) => library.find((m) => m.id === id);

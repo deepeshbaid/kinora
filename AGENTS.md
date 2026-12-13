@@ -1,0 +1,2 @@
+# Kinora
+Keep Explore, Compare, Camera lab and the quiz usable without a personal video or camera permission. Keep analysis on-device. Do not collect footage. Preserve source attribution and distinguish recorded motion, designed poses, rendering and estimated measurements. Never imply clinical accuracy, muscle activation or injury prediction. Run npm run check and inspect responsive previews after changes.

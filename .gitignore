@@ -1,0 +1,5 @@
+raw/
+node_modules/
+dist/
+*.zip
+shots/

@@ -12,13 +12,13 @@
 <header>
 <button id="brand" aria-label="Kinora home"><svg viewBox="0 0 44 38" fill="currentColor"><path d="M9 3h10L10 35H0zm13 0h9l-4 13L42 3H31L15 19l8 16h13L25 19l-10 1z"/><path d="M18 18 33 3h10L26 20z"/></svg>Kinora</button>
 <nav><button data-mode="explore"><i data-i="Compass"></i>Explore</button><button data-mode="compare"><i data-i="Columns2"></i>Compare</button><button data-mode="lab"><i data-i="ScanLine"></i>Camera lab</button><button data-mode="quiz"><i data-i="Trophy"></i>Challenge</button></nav>
-<div class="tools"><button id="guide" aria-label="Guide and credits" title="Guide and credits"><i data-i="CircleHelp"></i><span>Guide</span></button><button id="analyse" title="Analyse video" aria-label="Analyse video"><i data-i="ScanLine"></i><span>Analyse video</span></button><button id="session" class="accent"><i data-i="ClipboardList"></i>Session <span id="total"></span></button></div>
+<div class="tools"><button id="guide" aria-label="Info and guide" title="Info and guide"><i data-i="Info"></i><span>Info</span></button><button id="install" hidden aria-label="Install app or download for offline use" title="Install app"><i data-i="Download"></i><span id="installLabel">Install app</span></button><button id="analyse" title="Analyse video" aria-label="Analyse video"><i data-i="ScanLine"></i><span>Analyse video</span></button><button id="session" class="accent"><i data-i="ClipboardList"></i>Session <span id="total" data-clarity-mask="true"></span></button></div>
 </header>
 <div id="introBar"><span id="purpose"></span><button id="tour">Why Kinora? <i data-i="ArrowRight"></i></button></div>
 <main>
 <aside id="library">
 <div class="row spaced"><h2>Movements <span class="count" id="count"></span></h2><button title="Search movements" class="ic" aria-label="Search movements" id="searchBtn"><i data-i="Search"></i></button></div>
-<input type="search" id="search" placeholder="Find a movement" aria-label="Search library" hidden>
+<input type="search" id="search" data-clarity-mask="true" placeholder="Find a movement" aria-label="Search library" hidden>
 <div id="filters" class="row"><button>All</button><button>Sport</button><button>Yoga</button><button>Fitness</button></div>
 <div id="list"></div>
 <div class="libraryFooter"><button id="sources"><i data-i="BookOpen"></i> About the movements</button></div>
@@ -45,9 +45,10 @@
 <div id="phases" class="row"></div>
 </div>
 </section>
-<aside id="info"></aside><aside id="live"></aside>
+<aside id="info"></aside><aside id="live" data-clarity-mask="true"></aside>
 </main>
-<dialog id="dialog"><div class="row spaced dh"><h2 id="dialogTitle"></h2><button id="close" class="ic" aria-label="Close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
+<div id="privacyBar" hidden><span>Allow Microsoft Clarity cookies and session replay to improve Kinora?</span><button id="aboutAnalytics">Details</button><button id="decline">No thanks</button><button id="allow">Allow</button></div>
+<dialog id="dialog" data-clarity-mask="true"><div class="row spaced dh"><h2 id="dialogTitle"></h2><button id="close" class="ic" aria-label="Close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
 <div id="fatal" hidden></div>
 <script id="notices" type="text/plain">@@NOTICES@@</script>
 <script id="loader" type="application/octet-stream">@@LOADER@@</script>

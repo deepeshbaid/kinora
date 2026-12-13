@@ -1659,3 +1659,124 @@ progress {
   border-left: 1px solid #ffffff1f;
   border-radius: 0 9px 9px 0;
 }
+#viewsDemo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+#viewsDemo div {
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 40%, #36404b, #10151b);
+  text-align: center;
+  padding: 8px;
+  color: var(--green);
+}
+#viewsDemo div + div {
+  color: var(--cyan);
+}
+#viewsDemo canvas {
+  display: block;
+  max-width: 100%;
+  width: 165px;
+  margin: auto;
+}
+#viewsDemo b {
+  font-size: clamp(11px, 3vw, 15px);
+}
+.proof h3 {
+  font-size: clamp(19px, 4vw, 25px);
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+  margin-top: 6px;
+}
+#dialog p {
+  color: #b9bfc8;
+}
+#dialog a,
+.pairDemo,
+#saveModel {
+  color: var(--green);
+}
+.pairDemo,
+#saveModel,
+.getZip {
+  border: 1px solid #526341;
+  border-radius: 9px;
+  padding: 12px;
+}
+.getZip {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+}
+#privacyBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  background: #14181b;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: #c2c8ce;
+  padding: 6px 14px;
+}
+#privacyBar button {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+#allow,
+#decline {
+  background: #2a3035;
+  color: white;
+}
+#install {
+  color: var(--green);
+  white-space: nowrap;
+}
+body.expanded #privacyBar,
+body.coaching #privacyBar {
+  display: none;
+}
+@media (max-width: 1270px) and (min-width: 951px) {
+  #guide span,
+  #analyse span {
+    display: none;
+  }
+}
+@media (min-width: 951px) and (max-width: 1040px) {
+  #installLabel {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  #guide span,
+  #analyse span {
+    display: none;
+  }
+  #privacyBar span {
+    text-align: center;
+  }
+  #privacyBar {
+    gap: 4px;
+    padding: 9px;
+  }
+}
+@media (max-width: 440px) {
+  #guide {
+    display: none;
+  }
+  #install {
+    font-size: 11px;
+  }
+  #install svg {
+    width: 15px;
+  }
+}
+@media (max-width: 365px) {
+  #installLabel {
+    display: none;
+  }
+}

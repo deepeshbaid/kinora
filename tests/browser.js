@@ -148,6 +148,17 @@ try {
     "PASS all five challenge rounds, built-in pose inference, generated WebM decoding, seeking and invalid clip handling",
   );
   await click("#brand");
+  for (const id of await p
+    .locator(".item")
+    .evaluateAll((nodes) => nodes.map((node) => node.dataset.clip))) {
+    await click("[data-clip=" + id + "]");
+    await ready();
+    assert.equal(await p.locator(".joint").count(), 5);
+    assert.match(await txt("#current"), /\d+°/);
+    await click("#teach");
+    assert.equal(await p.locator("[data-freeze]").count(), 3);
+  }
+  console.log("PASS all 30 viewer entries, coach steps and five joint metrics");
   await click("[data-clip=pushup]");
   await ready();
   assert.equal(await p.inputValue("#seek"), "0");

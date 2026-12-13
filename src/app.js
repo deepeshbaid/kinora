@@ -3,6 +3,8 @@ import { cueCard, instructions, guideHTML } from "./coach.js";
 import { Studio } from "./render.js";
 import {
   angle,
+  points,
+  viewAngle,
   sample,
   library,
   measures,
@@ -550,6 +552,7 @@ function insights() {
     "Between the upper arm and forearm. A straight elbow is near 0°.",
     "Between the trunk and the thigh, relative to a straight line.",
     "Upper arm relative to the side of the trunk. Overhead is near 180°.",
+    "Between the shin pointing up from the ankle and the forward axis of the foot. Standing flat is close to 90°.",
   ];
   $("info").innerHTML =
     (duo ? "" : cueCard(clip)) +
@@ -576,7 +579,13 @@ function insights() {
           (i === metric) +
           '"><span class="row">' +
           icon(
-            ["Waypoints", "BicepsFlexed", "PersonStanding", "MoveUpRight"][i],
+            [
+              "Waypoints",
+              "BicepsFlexed",
+              "PersonStanding",
+              "MoveUpRight",
+              "Activity",
+            ][i],
           ) +
           s +
           '</span><b id="m' +
@@ -908,7 +917,7 @@ function update() {
     text("phase", duo ? pct(t) : describe(clip, t));
     const pos2 = duo ? sample(other, t) : null;
     if (duo) text("current2", num(angle(pos2, metric, left)));
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < measures.length; i++)
       text(
         "m" + i,
         num(angle(pose, i, left)) +
@@ -1025,6 +1034,7 @@ function credits(duo = false) {
   $("legal").textContent = $("notices").textContent;
 }
 on("sources", () => credits());
+const site = window.setupKinoraSite?.(dialog);
 on("tour", () => $("guide").click());
 function showComparison() {
   saved = byId("squat");
@@ -1034,8 +1044,64 @@ function showComparison() {
   t = 0.5;
   layout();
 }
+// Render the same frozen rig from two cameras, using the lab's projection math.
+function demonstratePerspective() {
+  const model = byId("squat"),
+    pose = sample(model, 0.5);
+  text("fixedBend", num(angle(pose, 0)));
+  const size = 340;
+  for (const side of [true, false]) {
+    studio.resize(size, size, 1);
+    studio.draw([
+      { clip: model, t: 0.5, yaw: side ? -90 : 0, pitch: 0, thumb: true },
+    ]);
+    const surface = document.createElement("canvas");
+    surface.width = surface.height = size;
+    const ctx = surface.getContext("2d");
+    ctx.drawImage(studio.canvas, 0, 0);
+    const tri = points(pose);
+    const apparent = num(viewAngle(tri, studio.camera));
+    const face = side ? "Side" : "Front";
+    const coords = tri
+      .map((v) => v.clone().project(studio.camera))
+      .map((v) => [((1 + v.x) * size) / 2, ((1 - v.y) * size) / 2]);
+    ctx.strokeStyle = ctx.fillStyle = side ? "#c0f96a" : "#70ddff";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (const [x, y] of coords) ctx.lineTo(x, y);
+    ctx.stroke();
+    for (const [x, y] of coords) {
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const card = document.createElement("div");
+    card.append(surface);
+    const label = document.createElement("b");
+    label.textContent = face + " · 2D " + apparent;
+    card.append(label);
+    $("viewsDemo").append(card);
+  }
+  dirty = true;
+}
 on("guide", () => {
-  dialog("Why Kinora?", guideHTML);
+  dialog(
+    "Why Kinora?",
+    guideHTML +
+      (site
+        ? '<button class="wide" id="privacySettings">Analytics settings</button>'
+        : ""),
+  );
+  demonstratePerspective();
+  if (site) on("privacySettings", site.privacy);
+  on("tryLab", () => {
+    $("dialog").close();
+    change("lab");
+    reset();
+    seek(0.5);
+    yaw = 0;
+    dirty = true;
+  });
   on("tryPair", () => {
     $("dialog").close();
     showComparison();

@@ -50,11 +50,11 @@ export const notes = {
   ],
   warrior: [
     "Reach through both hands as the front knee bends.",
-    "Face the model. Watch the left thigh turn out and the arms widen.",
+    "Start in a wide stance. Watch the front knee bend as the hips shift toward the turned-out foot.",
     "Which leg stays long during the hold?",
-    "Stand",
-    "Open",
-    "Close",
+    "Wide stance",
+    "Bend",
+    "Rise",
   ],
   serve: [
     "Reach up through the swing.",
@@ -244,11 +244,19 @@ export const notes = {
 export function cueCard(m) {
   const [cue, setup, question, ...labels] = notes[m.id];
   const phases =
-    m.take || m.keys
+    {
+      jump: [0.45, 0.71, 0.97],
+      shot: [0.35, 0.57, 0.76],
+      pitch: [0.43, 0.64, 0.84],
+      kick: [0.35, 0.56, 0.76],
+      serve: [0.4, 0.64, 0.84],
+      bowl: [0.31, 0.63, 0.8],
+    }[m.id] ??
+    (m.take || m.keys
       ? [0, m.start, 0.98]
       : m.id === "sprint"
         ? [0.024, 0.27, 0.73]
-        : [0, 0.5, 0.8];
+        : [0, 0.5, 0.8]);
   return `<article id="cueCard"><div class="row spaced"><b>Coach’s cue</b><button id="teach" aria-expanded="false">Show steps <i data-i="ChevronDown"></i></button></div>
     <strong>“${cue}”</strong><div id="steps" hidden><p>${setup}</p>
     <div class="segment">${labels.map((label, i) => `<button data-freeze="${phases[i]}">${label}</button>`).join("")}</div>
@@ -256,15 +264,27 @@ export function cueCard(m) {
 }
 export const instructions = {
   explore:
-    "Show a movement from any angle, explain a cue and build a session for your client.",
+    "Teach movement in 3D. Compare technique, see what a camera misses and coach a session.",
   compare:
     "Pick two movements and press Play to compare how the same joint moves in each.",
   lab: "Turn the camera around one squat to see why a video can give a misleading angle.",
   quiz: "Read the moving skeleton and guess the sport before checking the model’s answer.",
 };
 export const guideHTML =
-  `<p>A client hears “hinge at the hips” but sees a squat. A trainer can freeze both movements, turn them sideways and show the difference. Kinora gives you a shared view without recording anyone.</p>
-<button class="accent wide" id="tryPair">Try it · Squat vs hip hinge <i data-i="ArrowRight"></i></button>
+  `<section class="proof">
+<b class="eyebrow">A 30-second experiment</b>
+<h3>One squat. Two very different readings.</h3>
+<p>Would you correct this athlete’s knee bend? Both images show the exact same instant. Only the camera moved.</p>
+<div id="viewsDemo"></div>
+<p>The model’s knee bend stays at <strong id="fixedBend"></strong>. A flat image loses depth. Even a perfectly located joint can give a misleading angle.</p>
+<button class="accent wide" id="tryLab">Rotate the camera yourself <i data-i="ArrowRight"></i></button></section>
+<h3>What a set log leaves out</h3>
+<p>“Three sets of eight” tells you how much someone did. When a client asks why a hip hinge looks like a squat, a trainer needs to show where the movement happens. Freeze both demos together, change the viewing angle and trace the hips and knees.</p>
+<button class="wide pairDemo" id="tryPair">Compare squat and hip hinge <i data-i="ArrowRight"></i></button>
+<h3>What makes Kinora different</h3>
+<p><strong>One model connects the lesson to the workout.</strong> The moving anatomy, angle charts, paired demos and coaching cues share the same timeline. Take that exact movement into a session and replay it between sets.</p>
+<p><strong>You can check the AI.</strong> Camera lab starts with a known 3D angle. Across seven views, it separates what the camera loses from what the AI misses. Download the measurements and repeat the experiment.</p>
+<p><strong>No personal footage needed.</strong> Teach with the built-in athlete. Optional clips are analysed on your device. A gym can use the offline version without a login or reliable Wi-Fi.</p>
 <h3>Choose a task</h3>` +
   [
     [

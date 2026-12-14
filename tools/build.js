@@ -48,8 +48,9 @@ const parts = {
     .map((f) => f + "\n" + read(f))
     .join("\n\n")
     .replace(/<\/script/gi, "<\\/script"),
-  STYLE: read("src/style.css").replace("@@FONT@@", () =>
-    b64(font + "files/plus-jakarta-sans-latin-wght-normal.woff2"),
+  STYLE: (read("src/style.css") + "\n" + read("src/day.css")).replace(
+    "@@FONT@@",
+    () => b64(font + "files/plus-jakarta-sans-latin-wght-normal.woff2"),
   ),
   LOADER: b64(mp + "wasm/vision_wasm_internal.js"),
   WASM: b64(mp + "wasm/vision_wasm_internal.wasm"),

@@ -342,6 +342,7 @@ export function openChecker({ id, studio, dialog, redraw }) {
   }
   function demo() {
     stop(false);
+    dialogEl.scrollTop = 0;
     mode = "demo";
     resetSet();
     buttons();
@@ -429,6 +430,7 @@ export function openChecker({ id, studio, dialog, redraw }) {
   }
   async function start() {
     stop(false);
+    dialogEl.scrollTop = 0;
     mode = "loading";
     resetSet();
     buttons();

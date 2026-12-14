@@ -1,3 +1,4 @@
+import { createDay } from "./day.js";
 import { openChecker } from "./camera.js";
 import { sessionTools } from "./session.js";
 import { cueCard, instructions, guideHTML } from "./coach.js";
@@ -61,6 +62,11 @@ import {
   Scan,
   Video,
   TriangleAlert,
+  Mic,
+  Shuffle,
+  RefreshCw,
+  ArrowLeft,
+  ShieldCheck,
   Box,
 } from "lucide";
 const icons = {
@@ -107,6 +113,11 @@ const icons = {
   Scan,
   Video,
   TriangleAlert,
+  Mic,
+  Shuffle,
+  RefreshCw,
+  ArrowLeft,
+  ShieldCheck,
   Box,
 };
 const decorate = () =>
@@ -289,7 +300,7 @@ on("loop", () => {
   loop = !loop;
   active($("loop"), loop);
 });
-const sessions = sessionTools({
+const trainer = {
   dialog,
   decorate,
   showDemo(m) {
@@ -305,7 +316,34 @@ const sessions = sessionTools({
   },
   pauseDemo: () => play(false),
   leaveDemo: () => change("explore"),
-});
+  check: showChecker,
+  step(m, i) {
+    if (m === clip) all("#steps [data-freeze]")[i]?.click();
+  },
+  image(id) {
+    const i = library.indexOf(byId(id));
+    return require("../assets/poses/" + i + ".webp");
+  },
+  home() {
+    if (site?.cameraOnly) location.replace("./");
+    else {
+      dirty = true;
+      window.scrollTo(0, 0);
+    }
+  },
+};
+const sessions = sessionTools({ ...trainer, planDay });
+let day;
+function planDay() {
+  if (site && !site.cameraOnly) {
+    location.assign("./?plan");
+    return;
+  }
+  expand(false);
+  day ??= createDay(trainer);
+  day.open();
+}
+on("dayLink", planDay);
 on("session", sessions.open);
 on("addMove", () => sessions.add(clip.id));
 $("speed").onchange = (e) => (speed = +e.target.value);
@@ -375,6 +413,7 @@ stage.onpointercancel = () => (drag = null);
 document.addEventListener("keydown", (e) => {
   if (
     $("dialog").open ||
+    document.body.classList.contains("planning") ||
     ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)
   )
     return;
@@ -1036,11 +1075,13 @@ function credits(duo = false) {
 }
 on("sources", () => credits());
 const site = window.setupKinoraSite?.(dialog);
-function showChecker(id) {
+function showChecker(id, fromSession = false) {
   const exercise = byId(id)?.id || "squat";
   // Navigate into a fresh document when hosted. This page never initialises analytics.
   if (site && !site.cameraOnly) {
-    location.assign("./?form=" + exercise);
+    if (fromSession)
+      window.open("./?form=" + exercise, "_blank", "noopener,noreferrer");
+    else location.assign("./?form=" + exercise);
     return;
   }
   dispose = openChecker({
@@ -1129,7 +1170,8 @@ on("guide", () => {
       (b.onclick = () => {
         $("dialog").close();
         const task = b.dataset.go;
-        if (["analyse", "session", "formCheck"].includes(task)) $(task).click();
+        if (["analyse", "session", "formCheck", "dayLink"].includes(task))
+          $(task).click();
         else change(task);
       }),
   );
@@ -1150,7 +1192,12 @@ try {
   document.fonts.ready.then(() => (dirty = true));
   const destination = location.hash.slice(1);
   const form = new URLSearchParams(location.search).get("form");
-  if (form !== null || destination === "form") {
+  if (
+    new URLSearchParams(location.search).has("plan") ||
+    destination === "plan"
+  )
+    planDay();
+  else if (form !== null || destination === "form") {
     if (byId(form)) selectClip(byId(form));
     showChecker(form);
     if (site?.cameraOnly)

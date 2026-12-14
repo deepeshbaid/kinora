@@ -1,6 +1,8 @@
 # Kinora · Movement Studio
 
-[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Try Live Form Check without a camera](https://deepeshbaid.github.io/kinora/?form=squat) · [Download offline](https://github.com/deepeshbaid/kinora/releases/latest) · [Build journal](EVIDENCE.md)
+[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Plan my day](https://deepeshbaid.github.io/kinora/?plan) · [Try Live Form Check without a camera](https://deepeshbaid.github.io/kinora/?form=squat) · [Download offline](https://github.com/deepeshbaid/kinora/releases/latest) · [Build journal](EVIDENCE.md)
+
+**“I’m tired. I have 20 minutes for legs and glutes.”** Say it in Hindi or English, type it or tap a sample in [Plan my day](https://deepeshbaid.github.io/kinora/?plan). Review the timed circuit, shuffle it and take it into the 3D studio. You can pause a set for a form check and return to the same interval.
 
 When a client asks how a hip hinge differs from a squat, a trainer can put the two movements side by side, rotate them, freeze the same moment and point to the knees. Then they can use those same demonstrations to run a workout. No camera, account or paid service is required.
 
@@ -15,12 +17,26 @@ Try [one squat from two views](https://deepeshbaid.github.io/kinora/#guide). A s
 ## A one-minute demo
 
 1. Open [Live Form Check](https://deepeshbaid.github.io/kinora/?form=squat) and select **Try demo**. After one squat, select **Try short rep**. Both reps count, but the short one turns the feedback from green **On track** to red **Outside range**. Look for the gap in degrees. No camera needed.
-2. Open [Squat vs hip hinge](https://deepeshbaid.github.io/kinora/#squat-vs-hinge). Drag the models to the side. Select **Hip angle** and compare the traces. The numbers describe the illustrated poses and are not targets for a client.
-3. Open [Squat](https://deepeshbaid.github.io/kinora/#squat) and select **Show steps → Bottom**. Read the cue and ask the question on the card.
-4. Open [Session](https://deepeshbaid.github.io/kinora/#session). In an empty plan, choose **Load example → Run session**. Log a set, pause the rest timer and skip ahead.
-5. In **Camera lab**, rotate one frozen squat. The projected angle changes while the model's angle stays fixed. Test the AI on all seven views.
+2. Open [Plan my day](https://deepeshbaid.github.io/kinora/?plan) and tap **Tired · 20 min**. Start the workout, select **Finish early** to move past the warm-up, then **Live form check → Try demo → Back to set**. No microphone or camera needed.
+3. Open [Squat vs hip hinge](https://deepeshbaid.github.io/kinora/#squat-vs-hinge). Drag the models to the side. Select **Hip angle** and compare the traces. The numbers describe the illustrated poses and are not targets for a client.
+4. Open [Squat](https://deepeshbaid.github.io/kinora/#squat) and select **Show steps → Bottom**. Read the cue and ask the question on the card.
+5. Open [Session](https://deepeshbaid.github.io/kinora/#session). In an empty plan, choose **Load example → Run session**. Log a set, pause the rest timer and skip ahead.
+6. In **Camera lab**, rotate one frozen squat. The projected angle changes while the model's angle stays fixed. Test the AI on all seven views.
 
 ![Trainer view during a squat demonstration](docs/trainer.png)
+
+## Plan my day
+
+Open [the daily planner](https://deepeshbaid.github.io/kinora/?plan). A balanced hour is ready with a five-minute walk, three rounds of eight movements, rest after each interval and a five-minute cool-down. Plans range from 5 to 90 minutes. Preview the workout before starting. The download button saves a text schedule. Your manual Session plan stays separate.
+
+- **Speak or type.** Choose English or हिन्दी and tap **Speak**. If prompted, install the browser’s voice pack, then tap **Speak** again. Review the transcript. To edit it, type and select **Plan it**. Try “आज मैं थका हूँ, बीस मिनट पैरों की कसरत” or “I feel energetic. I want to play cricket for 45 minutes.”
+- **Adjust.** Combine target areas, choose a pace and change the time. Use Shuffle, swap or the order arrows. The planner offers illustrated sports drills. It cannot arrange a match or verify technique.
+- **Train.** The clock moves between activity and rest. **Rest 30s** saves the remaining interval. Add 30 seconds or return early. Inspect a step, rotate the demo and switch anatomy layers. On supported movements, **Live form check** pauses the timer for setup. Resume it in the checker or use **Back to set**. Hidden pages pause the workout. Closing or reloading the page ends the session.
+- **Privacy.** Voice requires [on-device speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API) and a supported language pack. There is no cloud speech fallback. Typing, examples and the timer work offline. The planner skips Clarity and keeps requests in memory. Camera analysis requires the pose files on the device.
+
+![Daily planner with a cricket practice circuit](docs/day.png)
+
+A small classifier infers pace from example phrases. Rules select movements from a fixed library and divide the available time into intervals. It can miss symptoms, negations and other constraints. This is a workout planning aid. It cannot assess pain or clear anyone to exercise. A request for legs mentioning hand or wrist pain can show a lower-body example without gripping or hand support. Other detected pain may pause planning. Stop activities that cause pain and seek professional advice when needed. See [NHS hand pain guidance](https://www.nhs.uk/symptoms/hand-pain/pain-in-the-palm-of-the-hand/) and [urgent chest pain guidance](https://www.nhs.uk/symptoms/chest-pain/).
 
 ## Live form check
 

@@ -6,7 +6,8 @@
     promptEvent = event;
     document.getElementById("nativeInstall")?.removeAttribute("hidden");
   });
-  const cameraOnly = new URLSearchParams(location.search).has("form");
+  const query = new URLSearchParams(location.search);
+  const cameraOnly = query.has("form") || query.has("plan");
   if (cameraOnly) {
     const rules = document.createElement("meta");
     rules.httpEquiv = "Content-Security-Policy";

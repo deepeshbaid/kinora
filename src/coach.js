@@ -288,6 +288,11 @@ export const guideHTML =
 <h3>Choose a task</h3>` +
   [
     [
+      "dayLink",
+      "Plan my day",
+      "Speak in Hindi or English, type your goals or start a balanced hour. Pick muscle groups, shuffle the circuit and use Live form check during timed sets.",
+    ],
+    [
       "explore",
       "Explore",
       "Choose a movement. Open Show steps to pause at key moments. Select a muscle or bone to learn its name. Tap a joint or the chart to inspect angles.",

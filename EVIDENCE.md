@@ -52,6 +52,14 @@ The [checker](https://deepeshbaid.github.io/kinora/?form=squat) uses the selecte
 
 [Unit tests](tests/form.test.js) exercise all 14 reference cycles, short and held reps, custom goals, missing observations, framing and side selection. [Playwright](tests/browser.js) runs the real pose model on a synthetic canvas stream, checks denied and late camera access, verifies track shutdown and rejects network requests in the offline build. [Hosted checks](tests/site.js) include direct offline navigation and analytics isolation after opt-in. These tests do not measure accuracy on human participants or physical phone performance.
 
+### Version 1.3 · A plan for today
+
+[Plan my day](https://deepeshbaid.github.io/kinora/?plan) answers a different question from the manual session editor. What can I do today given my mood, time and goals? The planner opens with a one-hour example. Its Hindi and English samples work without hardware permission.
+
+[Speech input](src/voice.js) requests local recognition and offers an explicit language pack installation. [Planning](src/plan.js) uses inverse-frequency weighted character trigrams and three nearest examples to infer pace. A separate rules layer handles time, body areas, sports and some exclusions. The scheduler interleaves selected areas, distributes rounding across rests and checks the time budget. It uses no remote language model. The classifier has a small authored vocabulary. No medical or speech accuracy claims are made.
+
+[The runner](src/runner.js) uses one interval clock across the 3D studio and form checker. A mid-set break preserves remaining time. Review caught a shuffle bug that could drop a movement and an interval limit that rejected longer easy sessions. [Planner tests](tests/plan.test.js) cover duration totals, moods, languages, constraints, sport selection and shuffle. [Browser tests](tests/day.js) simulate the local speech interface, denial and cancellation, then verify scheduling, extra rest, 3D steps, form check return and completion. [Hosted tests](tests/site.js) check privacy isolation and offline access. The browser offered downloadable Hindi and English packs here. The speech tests use synthetic transcripts, with no participant audio.
+
 ## Document
 
 [README](README.md) includes a one-minute walkthrough, local setup, asset sources and model limitations. [AGENTS.md](AGENTS.md) records the privacy, attribution and test constraints. The in-app guide includes interactive navigation and bundled third-party notices.

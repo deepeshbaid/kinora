@@ -92,6 +92,15 @@ try {
     if (/refused|violates.*policy/i.test(m.text()))
       errors.push(m.text().slice(0, 150));
   });
+  await cam.goto(url + "?plan");
+  assert.match(await cam.innerText("#daySummary"), /60 min/);
+  assert.equal(await cam.evaluate(() => typeof window.clarity), "undefined");
+  await cam.click("#dayStart");
+  await cam.click("#dayNext");
+  await cam.click("#dayCheck");
+  assert.equal(await cam.inputValue("#fcExercise"), "squat");
+  await cam.click("#sessionReturn");
+  await cam.click("#dayExit");
   await cam.goto(url + "?form=pushup");
   assert.equal(await cam.inputValue("#fcExercise"), "pushup");
   assert.equal(await cam.evaluate(() => typeof window.clarity), "undefined");
@@ -106,6 +115,9 @@ try {
     "PASS installability, offline files, info experiment, phone layouts, Clarity opt-in and revocation with mock tag",
   );
   await p.context().setOffline(true);
+  await p.goto(url + "?plan");
+  await p.click('[data-example="1"]');
+  assert.match(await txt("#daySummary"), /30 min/);
   await p.goto(url + "?form=calf");
   assert.equal(await p.inputValue("#fcExercise"), "squat");
   assert.match(await txt("#fcCue"), /Calf raise has no live check/);

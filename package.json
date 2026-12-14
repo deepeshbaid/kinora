@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node tools/build.js",
     "test": "node --test tests/*.test.js",
-    "check": "npm run build && npm test && node tests/browser.js && node tests/site.js",
+    "check": "npm run build && npm test && node tests/browser.js && node tests/day.js && node tests/site.js",
     "start": "node tools/serve.js",
     "capture": "node tools/capture.js",
     "mesh": "node tools/mesh.js"

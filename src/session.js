@@ -1,4 +1,6 @@
 import { library, byId, clamp } from "./motion.js";
+import { findExercise } from "./form.js";
+import { shuffleMoves } from "./plan.js";
 import { notes } from "./coach.js";
 
 const key = "kinora.session.1";
@@ -63,6 +65,8 @@ export function sessionTools({
   showDemo,
   leaveDemo,
   pauseDemo,
+  check,
+  planDay,
 }) {
   let plan = [],
     persisted = true;
@@ -98,6 +102,8 @@ export function sessionTools({
       "Session builder",
       `
       <p>Build a workout to demonstrate on screen. Adjust the example settings and leave kg at zero for unweighted movements. Log sets manually and time each rest.</p>
+      <button class="wide day-check" id="planDay"><i data-i="Mic"></i>Plan my day · Hindi or English</button>
+      ${plan.length > 1 ? '<button class="wide" id="mixPlan"><i data-i="Shuffle"></i>Shuffle movements</button>' : ""}
       <div class="row picker"><select aria-label="Add movement" id="pick">${options}</select><button id="append"><i data-i="Plus"></i>Add</button></div>
       ${plan.length ? "" : `<div class="panel"><h2>Try a starter session</h2><p>Squat, hip hinge, push-up and bent-over row. See how four movement patterns fit together.</p><button id="starter" class="accent wide">Load example</button></div>`}
       <div id="rows">${plan
@@ -118,6 +124,15 @@ export function sessionTools({
         .join("")}</div>
       <p id="storeMsg"></p>${buttons}`,
     );
+    on("planDay", () => {
+      $("dialog").close();
+      planDay();
+    });
+    if ($("mixPlan"))
+      on("mixPlan", () => {
+        plan = shuffleMoves(plan);
+        open();
+      });
     $("pick").value = "squat";
     on("append", () => add($("pick").value));
     save();
@@ -211,10 +226,16 @@ export function sessionTools({
     panel(`<h2>${movement.name}</h2><div class="row spaced"><b>Set ${set} / ${row.sets}</b><small>Move ${i + 1} / ${plan.length}</small></div>
       <div class="big">${row.reps} reps</div>${row.kg ? `<b class="weight">${row.kg} kg</b>` : ""}<strong id="spoken"></strong>
       <button class="accent wide" id="doneSet"><i data-i="Check"></i>Log set</button>
+      ${findExercise(row.id) ? '<button class="wide day-check" id="manualCheck"><i data-i="Video"></i>Live form check</button>' : ""}
       <p>${index + 1 === queue.length ? "Last set" : row.rest + " s rest · Next up · " + byId(queue[index + 1].row.id).name}</p>
       <div class="panel"><b>Show your client</b><p>${notes[row.id][1]}</p><p>${movement.cue}</p></div>
       <small>Playback is a demonstration. Log the set when your client finishes.</small>`);
     $("spoken").textContent = "“" + (row.cue || notes[row.id][0]) + "”";
+    if ($("manualCheck"))
+      on("manualCheck", () => {
+        pauseDemo();
+        check(row.id, true);
+      });
     on("doneSet", () => {
       index++;
       if (index === queue.length || !row.rest) run();
@@ -227,7 +248,7 @@ export function sessionTools({
     panel(`<h2>Rest</h2><div class="big" id="clock"></div>
       <p>Up next · ${byId(next.row.id).name}<br>Set ${next.set} / ${next.row.sets} · ${next.row.reps} reps${loadText(next.row)}</p>
       <button id="skip" class="wide accent">Skip rest</button>
-      <button id="hold" class="wide">Pause timer</button><button id="undoSet" class="wide">Undo last set</button>`);
+      <button class="wide" id="extendRest">Add 30s</button><button id="hold" class="wide">Pause timer</button><button id="undoSet" class="wide">Undo last set</button>`);
     let remaining = seconds * 1000,
       end = Date.now() + remaining,
       paused = false;
@@ -239,6 +260,13 @@ export function sessionTools({
       $("clock").textContent =
         Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     }
+    on("extendRest", () => {
+      remaining += 30000;
+      end += 30000;
+      const s = Math.ceil(remaining / 1000);
+      $("clock").textContent =
+        Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    });
     on("skip", run);
     on("hold", () => {
       paused = !paused;

@@ -1,0 +1,647 @@
+#dayLink,
+.day-check {
+  color: var(--green);
+  background: #24321b;
+  border: 1px solid #496531;
+  padding: 8px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#dayLink svg {
+  width: 15px;
+  height: 15px;
+}
+#dayLink:hover,
+.day-check:hover {
+  background: #34482c;
+}
+#day,
+body.planning header,
+body.planning #introBar,
+body.planning main,
+body.planning #privacyBar {
+  display: none;
+}
+body.planning {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 18% -4%, #222d21 0%, transparent 42%), #0c0f11;
+}
+body.planning #day {
+  display: block;
+}
+.day-shell {
+  max-width: 1210px;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 4vw, 60px) 45px;
+}
+.day-nav {
+  padding: 18px 0;
+  border-bottom: 1px solid #ffffff18;
+  margin-bottom: clamp(20px, 4vh, 44px);
+}
+.day-nav button {
+  padding-left: 0;
+  color: white;
+  font-size: 15px;
+}
+.day-nav span,
+.session-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.day-nav span,
+#day small,
+.day-stats,
+#live small {
+  color: #b2bcc5;
+}
+.day-nav span {
+  font-size: 12px;
+}
+.day-nav span svg,
+.day-nav button svg {
+  color: var(--green);
+}
+.day-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: start;
+}
+#day h1 {
+  font-size: clamp(37px, 3.95vw, 56px);
+  letter-spacing: -0.05em;
+  line-height: 1.07;
+  font-weight: 760;
+  margin: 12px 0 16px;
+  max-width: 11em;
+  color: white;
+}
+#day h1 em {
+  color: var(--green);
+  font-style: normal;
+}
+#day p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 10px 0 18px;
+  color: #bec6cb;
+}
+#day .eyebrow {
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: 1.8px;
+}
+.day-input {
+  background: #171c20;
+  border: 1px solid #434d52;
+  border-radius: 18px;
+  padding: 14px;
+  margin: 18px 0 8px;
+}
+.day-input:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px #c0f96a0b;
+}
+#day textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 74px;
+  max-height: 220px;
+  outline: none;
+  border: none;
+  background: none;
+  color: white;
+  font:
+    550 17px/1.55 Jakarta,
+    "Segoe UI",
+    sans-serif;
+  padding: 3px 5px;
+}
+#day textarea::placeholder {
+  color: #939ea8;
+}
+.day-input .row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#dayLanguage {
+  appearance: auto;
+  background: #222a30;
+  font-size: 13px;
+  border-radius: 9px;
+  min-width: 0;
+  padding: 10px 6px;
+}
+#dayApply {
+  margin-left: auto;
+}
+#daySpeak,
+#daySheet,
+.day-controls button:not(.accent),
+.day-steps button,
+.session-bar button {
+  background: #272f37;
+  color: #e7ecf1;
+}
+#daySpeak[aria-pressed="true"] {
+  background: #622736;
+  color: #ffdddd;
+}
+#dayStatus {
+  display: block;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.day-pills {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.day-pills button {
+  border: 1px solid #343b41;
+  padding: 9px 13px;
+  border-radius: 99px;
+  font-weight: 600;
+  color: #d4dce2;
+  background: #161a1f;
+}
+.day-pills button:hover,
+.day-controls button:hover {
+  border-color: #859686;
+}
+.day-pills button[aria-pressed="true"] {
+  color: var(--green);
+  border-color: #759d49;
+  background: #27331e;
+}
+.day-examples {
+  margin-top: 12px;
+}
+.day-examples button {
+  font-size: 12px;
+  border-style: dashed;
+  background: none;
+  color: #bccbd0;
+}
+.day-line {
+  margin: 22px 0 10px;
+}
+.day-line label {
+  font-weight: 700;
+}
+#dayClear {
+  color: var(--green);
+  font-size: 12px;
+  padding: 4px;
+}
+#dayDuration {
+  color: var(--green);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+#dayMinutes {
+  width: 100%;
+  accent-color: var(--green);
+  margin: 5px 0 12px;
+  cursor: pointer;
+  appearance: auto;
+  height: 14px;
+  padding: 0;
+}
+.day-time button,
+.day-pace button {
+  flex: 1;
+  white-space: nowrap;
+  padding-inline: 7px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+.day-pace button,
+.day-stats span {
+  text-transform: capitalize;
+}
+.day-help {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.day-help summary {
+  cursor: pointer;
+  color: #adb8bf;
+  font-size: 13px;
+}
+.day-preview {
+  min-width: 0;
+  border: 1px solid #333d43;
+  border-radius: 23px;
+  padding: clamp(16px, 2.1vw, 30px);
+  background: linear-gradient(155deg, #1e2929, #14191d 30%);
+  box-shadow: 0 20px 80px #0002;
+}
+#dayShuffle {
+  color: #d9e8eb;
+  padding: 6px 8px;
+  border: 1px solid #3b484c;
+}
+.day-preview h2 {
+  color: #fff;
+  font-size: clamp(24px, 2.2vw, 34px);
+  line-height: 1.23;
+  letter-spacing: -0.85px;
+  margin: 8px 0;
+}
+.day-stats {
+  font-size: 14px;
+}
+.day-stats b {
+  color: white;
+}
+.day-bar,
+.day-key {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.day-bar {
+  height: 7px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 16px 0 8px;
+}
+.day-bar i {
+  height: 100%;
+  background: #78d4dc;
+}
+.day-bar i:nth-child(2) {
+  background: var(--green);
+}
+.day-bar i:nth-child(3) {
+  flex: 1;
+  background: #687584;
+}
+.day-key {
+  flex-wrap: wrap;
+  gap: 6px 13px;
+  color: #d0d6da;
+  font-size: 11px;
+}
+.day-key span:before {
+  content: "";
+  display: inline-block;
+  margin-right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #78d4dc;
+}
+.day-key span:nth-child(2):before {
+  background: var(--green);
+}
+.day-key span:last-child:before {
+  background: #687584;
+}
+#dayNotice {
+  font-size: 12px;
+  color: #b7c2ca;
+  margin: 13px 0;
+  line-height: 1.65;
+}
+#dayNotice.day-warning {
+  border-left: 3px solid #ffc864;
+  background: #372b1c;
+  color: #ffdfa2;
+  padding: 11px 13px;
+  border-radius: 6px;
+}
+.day-buttons {
+  gap: 8px;
+  margin: 16px 0;
+}
+#dayStart {
+  flex: 1;
+  padding: 15px 10px;
+  font-size: 15px;
+}
+#daySheet {
+  padding: 15px;
+}
+.day-book,
+.day-caption,
+.day-move {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  justify-content: space-between;
+}
+.day-book {
+  border-radius: 9px;
+  background: #203037;
+  color: #a4e8ed;
+  padding: 10px 12px;
+}
+.day-caption {
+  margin: 14px 0 4px;
+  color: #d4e4ea;
+  font-weight: 750;
+}
+.day-caption span {
+  color: #b3bec6;
+  font-size: 12px;
+  font-weight: 500;
+}
+.day-move {
+  min-height: 51px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px;
+}
+.day-move img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  background: #252e34;
+  border-radius: 9px;
+}
+.day-name {
+  flex: 1;
+}
+.day-name b,
+.day-name small {
+  display: block;
+}
+#day .day-name small {
+  color: #acbbc1;
+  font-size: 11px;
+}
+.day-move button {
+  width: 30px;
+  height: 32px;
+}
+.day-move button svg {
+  width: 15px;
+}
+.day-move [data-action="swap"] {
+  color: #9de2ec;
+}
+.day-move button:disabled {
+  opacity: 0.22;
+}
+.day-move + .day-book {
+  margin-top: 10px;
+}
+#dayTimeline > small {
+  display: block;
+  margin-top: 10px;
+}
+body.daily #live {
+  padding: clamp(14px, 1.7vw, 35px);
+}
+body.daily #live h2 {
+  margin: 18px 0 6px;
+}
+body.daily #live .big {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(50px, 4vw, 68px);
+  line-height: 1.2;
+  margin: 10px 0 20px;
+}
+body.daily #live p {
+  margin: 14px 0;
+}
+#live .day-controls,
+.day-steps .row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#live .day-controls button,
+.day-steps button {
+  flex: auto;
+  font-size: 13px;
+  padding: 12px 9px;
+}
+.day-steps {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin: 14px 0;
+}
+.day-steps .row {
+  margin: 8px 0;
+}
+.day-steps button {
+  font-size: 12px;
+}
+.session-bar {
+  padding: 6px;
+  border-radius: 10px;
+  background: #233121;
+  flex-wrap: wrap;
+}
+.timed-form {
+  gap: 6px;
+}
+.timed-form .session-bar {
+  margin-left: auto;
+}
+@media (max-width: 660px) {
+  .timed-form h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .timed-form .session-bar {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .timed-form button#close {
+    width: 25px;
+  }
+  .timed-form .session-bar button {
+    font-size: 11px;
+    padding: 10px 5px;
+  }
+  .timed-form .session-bar b {
+    font-size: 15px;
+  }
+}
+#day h1 {
+  display: block;
+}
+#dayJump {
+  display: none;
+}
+@media (max-width: 850px) {
+  #dayJump {
+    display: flex;
+    padding: 8px 0;
+    color: var(--green);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+}
+#daySummary,
+#dayNotice {
+  overflow-wrap: anywhere;
+}
+#day:focus,
+#dayPreview:focus {
+  outline: none;
+}
+.session-bar b {
+  margin-right: auto;
+  color: var(--green);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+#sessionPause {
+  background: var(--green);
+  color: #121611;
+}
+@media (max-width: 1070px) {
+  #introBar #purpose {
+    display: none;
+  }
+  .day-time button {
+    flex: 1 0 26%;
+  }
+}
+@media (max-width: 850px) {
+  .day-grid {
+    display: block;
+    max-width: 600px;
+    margin: auto;
+  }
+  .day-nav {
+    padding: 10px 0;
+    margin-bottom: 16px;
+  }
+  .day-preview {
+    margin-top: 24px;
+    scroll-margin: 12px;
+  }
+  .day-nav button {
+    font-size: 13px;
+  }
+  .day-nav span {
+    font-size: 10px;
+  }
+  #day h1 {
+    max-width: none;
+    font-size: 34px;
+  }
+  #day p {
+    margin: 6px 0 10px;
+    font-size: 13px;
+  }
+  .day-line {
+    margin: 14px 0 8px;
+  }
+  .day-pills button {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+  #day .day-input {
+    margin-top: 12px;
+  }
+  body.daily #viewer {
+    min-height: clamp(226px, 31svh, 345px);
+  }
+  body.daily #live .big {
+    font-size: 43px;
+    margin: 5px 0 10px;
+  }
+  body.daily #live h2 {
+    font-size: 22px;
+    margin: 10px 0 0;
+  }
+  .session-bar {
+    gap: 4px;
+  }
+  .session-bar button {
+    font-size: 11px;
+    padding: 9px 6px;
+  }
+}
+@media (max-width: 560px) {
+  #dayLink,
+  #formCheck {
+    font-size: 11px;
+    gap: 4px;
+    padding: 8px;
+  }
+  #dayLink svg,
+  #formCheck svg {
+    display: none;
+  }
+  #introBar {
+    padding: 5px 4px;
+    gap: 6px;
+    justify-content: space-evenly;
+  }
+  .day-preview {
+    padding: 12px;
+    border-radius: 15px;
+  }
+  .day-input {
+    padding: 10px;
+  }
+  .day-input button {
+    padding: 10px 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #dayApply svg {
+    display: none;
+  }
+  .day-move {
+    gap: 6px;
+  }
+  .day-name b {
+    font-size: 12px;
+  }
+  .day-move button {
+    width: 25px;
+  }
+  .day-steps {
+    margin: 10px 0;
+  }
+  .day-shell {
+    padding: 0 12px 25px;
+  }
+}
+@media (max-width: 362px) {
+  .day-nav span svg {
+    display: none;
+  }
+  #daySpeak svg {
+    display: none;
+  }
+  #dayLanguage {
+    max-width: 81px;
+  }
+  .day-move img {
+    width: 34px;
+    height: 36px;
+  }
+  .day-move .row {
+    gap: 0;
+  }
+  .day-move button {
+    width: 23px;
+  }
+  #dayStart {
+    font-size: 13px;
+  }
+  #day h1 {
+    font-size: 30px;
+  }
+  .session-bar b {
+    font-size: 16px;
+  }
+}

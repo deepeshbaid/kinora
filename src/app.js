@@ -1,3 +1,4 @@
+import { openChecker } from "./camera.js";
 import { sessionTools } from "./session.js";
 import { cueCard, instructions, guideHTML } from "./coach.js";
 import { Studio } from "./render.js";
@@ -1035,6 +1036,23 @@ function credits(duo = false) {
 }
 on("sources", () => credits());
 const site = window.setupKinoraSite?.(dialog);
+function showChecker(id) {
+  const exercise = byId(id)?.id || "squat";
+  // Navigate into a fresh document when hosted. This page never initialises analytics.
+  if (site && !site.cameraOnly) {
+    location.assign("./?form=" + exercise);
+    return;
+  }
+  dispose = openChecker({
+    id: exercise,
+    studio,
+    dialog,
+    redraw: () => {
+      dirty = true;
+    },
+  });
+}
+on("formCheck", () => showChecker(clip.id));
 on("tour", () => $("guide").click());
 function showComparison() {
   saved = byId("squat");
@@ -1088,12 +1106,12 @@ on("guide", () => {
   dialog(
     "Why Kinora?",
     guideHTML +
-      (site
+      (site?.privacy
         ? '<button class="wide" id="privacySettings">Analytics settings</button>'
         : ""),
   );
   demonstratePerspective();
-  if (site) on("privacySettings", site.privacy);
+  if (site?.privacy) on("privacySettings", site.privacy);
   on("tryLab", () => {
     $("dialog").close();
     change("lab");
@@ -1111,7 +1129,7 @@ on("guide", () => {
       (b.onclick = () => {
         $("dialog").close();
         const task = b.dataset.go;
-        if (task === "analyse" || task === "session") $(task).click();
+        if (["analyse", "session", "formCheck"].includes(task)) $(task).click();
         else change(task);
       }),
   );
@@ -1131,7 +1149,17 @@ try {
   new ResizeObserver(() => (dirty = true)).observe(stage);
   document.fonts.ready.then(() => (dirty = true));
   const destination = location.hash.slice(1);
-  if (destination === "squat-vs-hinge") showComparison();
+  const form = new URLSearchParams(location.search).get("form");
+  if (form !== null || destination === "form") {
+    if (byId(form)) selectClip(byId(form));
+    showChecker(form);
+    if (site?.cameraOnly)
+      $("dialog").addEventListener(
+        "close",
+        () => location.replace("./#" + (byId(form)?.id || "squat")),
+        { once: true },
+      );
+  } else if (destination === "squat-vs-hinge") showComparison();
   else if (destination === "session") sessions.open();
   else if (destination === "guide") $("guide").click();
   else if (byId(destination)) selectClip(byId(destination));

@@ -308,6 +308,11 @@ export const guideHTML =
       "Rotate a squat and compare the 3D angle to the flat image. Test the AI on seven views to see how much the estimates change.",
     ],
     [
+      "formCheck",
+      "Live form check",
+      "Choose an exercise and check three joint angles against a demo or a trainer’s target. Try a sample rep without a camera. Grey means tracking is uncertain.",
+    ],
+    [
       "analyse",
       "Analyse video",
       "Try the sample or choose a local clip. Scrub to a frame and select a side to estimate visible angles. Your clip stays on this device.",

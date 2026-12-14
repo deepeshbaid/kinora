@@ -86,6 +86,18 @@ try {
       ),
     ),
   );
+  const cam = await browser.newPage();
+  cam.on("pageerror", (e) => errors.push(e.message));
+  cam.on("console", (m) => {
+    if (/refused|violates.*policy/i.test(m.text()))
+      errors.push(m.text().slice(0, 150));
+  });
+  await cam.goto(url + "?form=pushup");
+  assert.equal(await cam.inputValue("#fcExercise"), "pushup");
+  assert.equal(await cam.evaluate(() => typeof window.clarity), "undefined");
+  assert.equal(outside.length, 1);
+  await cam.close();
+  await p.bringToFront();
   await click("#tour");
   await click("#privacySettings");
   await Promise.all([p.waitForEvent("load"), click("#refuse")]);
@@ -94,6 +106,13 @@ try {
     "PASS installability, offline files, info experiment, phone layouts, Clarity opt-in and revocation with mock tag",
   );
   await p.context().setOffline(true);
+  await p.goto(url + "?form=calf");
+  assert.equal(await p.inputValue("#fcExercise"), "squat");
+  assert.match(await txt("#fcCue"), /Calf raise has no live check/);
+  await click("#close");
+  await p.waitForURL(url + "#calf");
+  await p.click("#formCheck");
+  await p.waitForURL(url + "?form=calf");
   await p.goto(url + "?cached=yes#calf");
   assert.equal(await txt("#title"), "Calf raise");
   await p.waitForFunction(() =>

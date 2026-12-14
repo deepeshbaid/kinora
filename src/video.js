@@ -14,7 +14,7 @@ const bytes = async (id) => {
     ? Uint8Array.fromBase64(s)
     : Uint8Array.from(atob(s), (x) => x.charCodeAt(0));
 };
-async function load() {
+export async function loadPose(live = false) {
   const [loader, wasm, task] = await Promise.all(
     ["loader", "wasm", "task"].map(bytes),
   );
@@ -27,8 +27,8 @@ async function load() {
       { wasmLoaderPath, wasmBinaryPath },
       {
         baseOptions: { modelAssetBuffer: task },
-        numPoses: 1,
-        runningMode: "IMAGE",
+        numPoses: live ? 2 : 1,
+        runningMode: live ? "VIDEO" : "IMAGE",
       },
     );
   } finally {
@@ -61,7 +61,7 @@ export function experiment(content, studio, t, redraw) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
   async function run() {
-    detector ??= load().catch((e) => {
+    detector ??= loadPose().catch((e) => {
       detector = null;
       throw e;
     });
@@ -188,7 +188,7 @@ export function videoPanel(content, studio, redraw) {
     }
     msg.textContent = "Loading the local pose model…";
     try {
-      detector ??= load().catch((e) => {
+      detector ??= loadPose().catch((e) => {
         detector = null;
         throw e;
       });

@@ -44,6 +44,14 @@ Tests check 101 samples per movement, five joint readings on each side, segment 
 
 [Hosted tests](tests/site.js) check Chromium installability, offline navigation, cached AI inference and consent controls. Clarity is replaced with a mock tag during automated testing. The project’s analytics dashboard and physical phone installation are outside those tests.
 
+### Version 1.2 · Live form check
+
+The [checker](https://deepeshbaid.github.io/kinora/?form=squat) uses the selected movement as a reference. [Form logic](src/form.js) projects a sequence of 41 reference poses into the requested side or front view. The measured main angle locates a matching pose for the two other comparisons. The tracker smooths estimates, checks for an initial position and scores range when the movement pauses or reverses. Returning to the start finishes a rep. An adjustable main target changes the expected range. Tolerances are design choices, with no claim of clinical validity.
+
+[Camera controls](src/camera.js) request video on demand and use [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js) in video mode. The live page skips Clarity and adds a local resource policy. A module-scoped fetch guard in the build restricts MediaPipe requests to embedded resources, including when the detector closes. The app obtains model files from its own origin or the offline package.
+
+[Unit tests](tests/form.test.js) exercise all 14 reference cycles, short and held reps, custom goals, missing observations, framing and side selection. [Playwright](tests/browser.js) runs the real pose model on a synthetic canvas stream, checks denied and late camera access, verifies track shutdown and rejects network requests in the offline build. [Hosted checks](tests/site.js) include direct offline navigation and analytics isolation after opt-in. These tests do not measure accuracy on human participants or physical phone performance.
+
 ## Document
 
 [README](README.md) includes a one-minute walkthrough, local setup, asset sources and model limitations. [AGENTS.md](AGENTS.md) records the privacy, attribution and test constraints. The in-app guide includes interactive navigation and bundled third-party notices.

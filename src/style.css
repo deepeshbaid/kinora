@@ -1780,3 +1780,303 @@ body.coaching #privacyBar {
     display: none;
   }
 }
+#formCheck {
+  background: #23301e;
+  border: 1px solid #4a6438;
+  color: var(--green);
+  font-size: 12px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+#formCheck:hover {
+  background: #394d2d;
+}
+#formCheck svg {
+  width: 15px;
+  height: 15px;
+}
+#dialog.form-checker {
+  width: min(1080px, 96vw);
+  max-height: 96dvh;
+  padding: 22px;
+  overscroll-behavior: contain;
+}
+.form-checker .dh {
+  position: sticky;
+  top: -22px;
+  z-index: 5;
+  background: #14171d;
+  padding: 6px 0 10px;
+  margin: 0;
+}
+.form-checker .dh h2 {
+  font-size: 21px;
+}
+.fc-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+#fc label {
+  min-width: 0;
+  display: block;
+  color: #afb9c5;
+  font-size: 12px;
+  font-weight: 650;
+}
+#fc select {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  font-size: 14px;
+  padding: 10px 12px;
+  margin-top: 5px;
+}
+.fc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.68fr) minmax(300px, 1fr);
+  gap: 22px;
+}
+.fc-stage {
+  position: relative;
+  background: #080b0f;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #343e46;
+  display: grid;
+  place-items: center;
+}
+#fcImage {
+  width: 100%;
+  height: clamp(255px, 48vh, 540px);
+  object-fit: contain;
+}
+.fc-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #0a0f15ea;
+  color: #d1dbe6;
+  border: 1px solid #ffffff24;
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-weight: 650;
+}
+.fc-count {
+  left: auto;
+  right: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.fc-count span {
+  color: var(--green);
+}
+#fcSignal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-left: 4px solid var(--signal);
+  background: #20252b;
+  border-radius: 8px;
+  margin: 10px 0;
+  min-height: 62px;
+  padding: 10px 13px;
+}
+#fcState {
+  color: var(--signal);
+  font-weight: 800;
+  white-space: nowrap;
+}
+#fcCue {
+  font-size: 14px;
+}
+.fc-actions {
+  display: flex;
+  gap: 10px;
+}
+.fc-actions button {
+  flex: 1;
+  padding: 13px;
+  border: 1px solid #414957;
+  color: white;
+}
+.fc-actions button.accent {
+  color: #111709;
+}
+.fc-actions #fcStop {
+  background: #472328;
+  color: #ffb5b5;
+  border-color: #733437;
+}
+#fcView {
+  margin: 7px 0;
+}
+.fc-summary {
+  background: #0e1116;
+  border: 1px solid #2e343b;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 16px;
+}
+#fcPhase {
+  text-transform: capitalize;
+  color: var(--signal);
+}
+.fc-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.fc-metric strong {
+  font-weight: 700;
+  font-size: 27px;
+  color: #c4cbd6;
+  font-variant-numeric: tabular-nums;
+}
+.fc-metric small {
+  display: block;
+}
+.fc-metric:first-child strong {
+  font-size: 34px;
+}
+#fcLast:not(:empty) {
+  display: block;
+  margin-top: 10px;
+  font-weight: 650;
+  color: #d4dce6;
+}
+#fcAdjust summary {
+  color: var(--green);
+  font-weight: 700;
+}
+#fcGoal {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.fc-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 650;
+}
+.fc-key span:nth-child(2) {
+  color: #ffcf56;
+}
+.fc-key span:nth-child(3) {
+  color: #ff747d;
+}
+#fc p.fc-privacy {
+  border-top: 1px solid #31373e;
+  padding-top: 12px;
+  margin-top: 18px;
+  font-size: 12px;
+}
+@media (max-width: 850px) {
+  #introBar #purpose {
+    display: none;
+  }
+  #dialog.form-checker {
+    padding: 14px;
+    width: min(610px, 97vw);
+  }
+  .form-checker .dh {
+    top: -14px;
+  }
+  .fc-layout {
+    display: block;
+  }
+  #fcImage {
+    height: clamp(210px, 37dvh, 380px);
+  }
+  .fc-panel {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+  }
+  .fc-summary {
+    order: -1;
+    margin: 0;
+    padding: 10px;
+  }
+  #fcRows {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .fc-metric {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-end;
+    margin-top: 4px;
+    padding-top: 4px;
+    font-size: 12px;
+  }
+  .fc-metric:first-child strong,
+  .fc-metric strong {
+    font-size: 23px;
+  }
+  .fc-metric small {
+    font-size: 10px;
+  }
+  .fc-top {
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 5px;
+    margin: 0 0 9px;
+  }
+  #fc select {
+    font-size: 12px;
+    padding: 9px 4px;
+  }
+  #fcSignal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 7px 9px;
+  }
+  #fcCue {
+    font-size: 12px;
+  }
+  .fc-actions {
+    gap: 6px;
+  }
+  .fc-actions button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 11px 6px;
+  }
+  #fcView {
+    margin: 12px 0 0;
+  }
+  .fc-tag {
+    font-size: 10px;
+    padding: 5px 6px;
+    top: 6px;
+    left: 6px;
+  }
+  .fc-tag.fc-count {
+    right: 6px;
+    left: auto;
+  }
+}
+@media (max-width: 400px) {
+  .fc-top {
+    grid-template-columns: 1.5fr 1fr 0.95fr;
+  }
+  .fc-actions svg {
+    display: none;
+  }
+  #dialog.form-checker {
+    padding: 10px;
+  }
+  .form-checker .dh {
+    top: -10px;
+  }
+}

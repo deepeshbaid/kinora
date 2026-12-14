@@ -7,6 +7,25 @@ const mp = "node_modules/@mediapipe/tasks-vision/",
   font = "node_modules/@fontsource-variable/plus-jakarta-sans/";
 const out = await build({
   entryPoints: ["src/app.js"],
+  // Restrict MediaPipe's module-local fetch to embedded resources. The app
+  // itself reads same-origin model files before creating the landmarker.
+  plugins: [
+    {
+      name: "local-vision",
+      setup(builder) {
+        builder.onLoad({ filter: /vision_bundle\.mjs$/ }, ({ path }) => ({
+          loader: "js",
+          contents:
+            `const fetch = (input, options) => {
+          const source = typeof input === "string" ? input : input.url || input.href;
+          if (!/^(blob:|data:)/.test(source))
+            return Promise.reject(new Error("Remote vision requests disabled"));
+          return globalThis.fetch(input,options);
+        };\n` + read(path),
+        }));
+      },
+    },
+  ],
   bundle: true,
   write: false,
   minify: true,

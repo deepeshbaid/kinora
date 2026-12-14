@@ -6,6 +6,14 @@
     promptEvent = event;
     document.getElementById("nativeInstall")?.removeAttribute("hidden");
   });
+  const cameraOnly = new URLSearchParams(location.search).has("form");
+  if (cameraOnly) {
+    const rules = document.createElement("meta");
+    rules.httpEquiv = "Content-Security-Policy";
+    rules.content =
+      "worker-src 'self' blob:; connect-src 'self' blob: data:; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; img-src 'self' blob: data:";
+    document.head.append(rules);
+  }
   const storedKey = "kinora.analytics.v1";
   const $ = (id) => document.getElementById(id);
   let choice;
@@ -96,6 +104,7 @@
         decide("yes");
       };
     }
+    if (cameraOnly) return { cameraOnly: true };
     if (choice === "yes") loadClarity();
     $("privacyBar").hidden = !!choice;
     $("aboutAnalytics").onclick = privacy;

@@ -21,6 +21,18 @@ Try [one squat from two views](https://deepeshbaid.github.io/kinora/#guide). A s
 
 ![Trainer view during a squat demonstration](docs/trainer.png)
 
+## Live form check
+
+Open [a live squat check](https://deepeshbaid.github.io/kinora/?form=squat). Select **Try demo**, then **Try short rep**. The same movement that teaches the squat supplies the reference for the checker. The demo feeds projected joints into the scoring logic, so it works without a camera or model download.
+
+To try your own movement, choose one of 14 exercises and match the starting pose and camera view. Tap **Start camera** and allow video. Keep the whole movement in view and the camera level. For a single-leg exercise, select the moving side. Change **Adjust your target** to use your own end angle. Changing the goal starts a fresh set.
+
+![Live form check showing the projected knee, hip and torso angles for the illustrated squat](docs/formcheck.png)
+
+The large numbers show estimated angles now. A straight joint has 0° bend. The main target applies at a pause or turn, while two other ranges follow the movement. Green means on track, yellow means up to 12° outside a range and red means a larger gap. Grey means set up or improve the view. The counter includes short reps once you return to the start. The previous rep’s main angle stays visible until the next rep begins.
+
+The colour thresholds are demonstration settings. These are 2D comparisons with the illustration on one side of the body. The checker assumes you selected the right exercise, and cannot confirm safe technique. Never force an angle to match a colour.
+
 ## Install on a phone or computer
 
 Open the live HTTPS site and tap **Install app**. Use the installation prompt if available. On iPhone and iPad, use Safari → Share → Add to Home Screen → Open as Web App. On Android, use Chrome → Add to Home screen → Install. On desktop, use Chrome or Edge's install option or Safari’s Add to Dock.
@@ -29,7 +41,7 @@ The site saves the studio after the first successful service worker install. Sel
 
 ## Analytics and local data
 
-The hosted app offers opt-in Microsoft Clarity cookies and session replay. The script is loaded only after acceptance. Advertising storage is denied. The video and plan dialogs, active trainer panel, search field and plan count are marked for masking. Your plan and analytics choice are saved in browser storage when available. Choose **Info → Analytics settings** to turn analytics off. The ZIP contains no analytics tag. MediaPipe analyzes video locally.
+The hosted app offers opt-in Microsoft Clarity cookies and session replay. The script is loaded only after acceptance. Advertising storage is denied. The video and plan dialogs, active trainer panel, search field and plan count are marked for masking. Your plan and analytics choice are saved in browser storage when available. Choose **Info → Analytics settings** to turn analytics off. The ZIP contains no analytics tag. MediaPipe analyzes video locally. The hosted live checker opens a separate page that skips Clarity regardless of the saved choice. It requests video only. Frames are processed in memory without recording or upload. Stopping, leaving or hiding the checker closes the stream. The first camera start needs the model files unless already saved.
 
 ## Run the release
 

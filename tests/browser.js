@@ -210,8 +210,96 @@ try {
   console.log(
     "PASS trainer tour, session editing, storage, download, set logs, timer, undo, starter plan",
   );
+  await click("#brand");
+  await click("#formCheck");
+  assert.equal(await p.locator("#fcExercise option").count(), 14);
+  await p.selectOption("#fcExercise", "squat");
+  await click("#fcDemo");
+  await p.waitForSelector('#fc[data-level="0"]');
+  await click("#fcShort");
+  await p.waitForSelector('#fc[data-level="2"]');
+  assert.match(await txt("#fcCue"), /below target/);
+  await click("#fcStop");
+  await p.evaluate(() => {
+    const camera = (value) =>
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        value,
+        configurable: true,
+      });
+    window.camera = camera;
+    camera(async () => {
+      throw new DOMException("denied", "NotAllowedError");
+    });
+  });
+  await click("#fcStart");
+  await p.waitForFunction(() =>
+    document.querySelector("#fcCue").textContent.includes("denied"),
+  );
+  await p.evaluate(() =>
+    window.camera(
+      () =>
+        new Promise((resolve) => {
+          window.late = resolve;
+        }),
+    ),
+  );
+  await click("#fcStart");
+  await click("#fcStop");
+  await p.evaluate(() => {
+    window.delayed = document.createElement("canvas").captureStream();
+    window.late(window.delayed);
+  });
+  await p.waitForFunction(
+    () => window.delayed.getTracks()[0].readyState === "ended",
+  );
+  await p.evaluate(() => {
+    const copy = document.createElement("canvas");
+    copy.width = 640;
+    copy.height = 480;
+    const ctx = copy.getContext("2d");
+    ctx.drawImage(document.querySelector("#fcImage"), 0, 0);
+    window.testCopy = copy;
+    window.trackFeeds = () => {
+      ctx.fillStyle = "#222";
+      ctx.fillRect(0, 0, 5, 5);
+    };
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: async (options) => {
+        window.options = options;
+        window.mockStream = copy.captureStream(20);
+        window.int = setInterval(window.trackFeeds, 60);
+        return window.mockStream;
+      },
+    });
+  });
+  await p.click("#fcStart");
+
+  await p.waitForFunction(() =>
+    document.querySelector("#fcAngle0").textContent.includes("°"),
+  );
+  assert.equal(await p.evaluate(() => window.options.audio), false);
+  assert.equal(await txt("#fcMode"), "Live · local");
+  await click("#close");
+  await p.waitForFunction(
+    () => window.mockStream.getTracks()[0].readyState === "ended",
+  );
+  await p.evaluate(() => clearInterval(window.int));
+  console.log(
+    "PASS live form demo, blocked and delayed permission, generated video inference and stream shutdown",
+  );
   for (const width of [320, 375, 768, 960, 1280]) {
     await p.setViewportSize({ width, height: 800 });
+    await click("#formCheck");
+    assert.ok(
+      await p.evaluate(() =>
+        ["dialog", "fc"].every((id) => {
+          const el = document.getElementById(id);
+          return el.scrollWidth <= el.clientWidth + 1;
+        }),
+      ),
+      width + "px form check overflow",
+    );
+    await click("#close");
     for (const mode of ["explore", "compare", "lab", "quiz"]) {
       await click("[data-mode=" + mode + "]");
       await ready();

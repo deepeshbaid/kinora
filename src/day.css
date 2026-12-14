@@ -645,3 +645,55 @@ body.daily #live p {
     font-size: 16px;
   }
 }
+#dayVoiceTime {
+  color: #d4e6ed;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  padding: 0 4px;
+}
+#dayVoicePause,
+#dayDiscard {
+  background: #28323b;
+  color: white;
+  min-height: 40px;
+}
+#dayDiscard {
+  background: transparent;
+  color: #e1bfc3;
+  margin-left: auto;
+}
+#daySpeak[data-state="paused"] {
+  background: #673335;
+  color: white;
+}
+#daySpeak[data-state="listening"] svg,
+#daySpeak[data-state="paused"] svg {
+  display: none;
+}
+#daySpeak[data-state="listening"]:before,
+#daySpeak[data-state="paused"]:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  border-radius: 2px;
+}
+#dayText[readonly] {
+  color: #d2efae;
+}
+@media (max-width: 450px) {
+  .day-input:has(#dayVoiceTime:not([hidden])) .row {
+    gap: 4px;
+  }
+  #dayDiscard,
+  #dayVoicePause,
+  #daySpeak[data-state="listening"],
+  #daySpeak[data-state="paused"] {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  #dayVoiceTime {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+}

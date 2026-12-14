@@ -60,6 +60,12 @@ The [checker](https://deepeshbaid.github.io/kinora/?form=squat) uses the selecte
 
 [The runner](src/runner.js) uses one interval clock across the 3D studio and form checker. A mid-set break preserves remaining time. Review caught a shuffle bug that could drop a movement and an interval limit that rejected longer easy sessions. [Planner tests](tests/plan.test.js) cover duration totals, moods, languages, constraints, sport selection and shuffle. [Browser tests](tests/day.js) simulate the local speech interface, denial and cancellation, then verify scheduling, extra rest, 3D steps, form check return and completion. [Hosted tests](tests/site.js) check privacy isolation and offline access. The browser offered downloadable Hindi and English packs here. The speech tests use synthetic transcripts, with no participant audio.
 
+### Version 1.3.1 · Edge and microphone controls
+
+On the installed Edge build, the browser exposed the speech interface but reported all three requested local languages unavailable. [Voice controls](src/voice.js) now use a preinstalled local engine or load the [Vosk worker and language pack](assets/VOICE.md) on demand. Recognition stays local. Users control Pause, Resume, Stop and Discard. The old 25-second listening limit and first-phrase submission were removed. Creating the workout now requires an explicit action.
+
+In Edge, a synthetic English audio stream produced an editable request for a 45-minute cricket session. Hindi mode stayed open beyond 25 seconds with a synthetic microphone. [Speech tests](tests/speech.js) exercise both models, track shutdown, offline access and hiding the page. [Planner tests](tests/day.js) cover a simulated browser recognizer ending between phrases, restoring previous text, and reviewing results. No participant audio was used. Recognition accuracy for individual speakers remains unverified.
+
 ## Document
 
 [README](README.md) includes a one-minute walkthrough, local setup, asset sources and model limitations. [AGENTS.md](AGENTS.md) records the privacy, attribution and test constraints. The in-app guide includes interactive navigation and bundled third-party notices.

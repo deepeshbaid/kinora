@@ -9,6 +9,7 @@ const shell = [
   "icon-512.png",
   "icon-180.png",
 ].map(resolve);
+const speech = ["speech.bin", "voice-en.bin", "voice-hi.bin"].map(resolve);
 const models = ["loader.bin", "wasm.bin", "task.bin"].map(resolve);
 self.addEventListener("install", (event) =>
   event.waitUntil(
@@ -38,7 +39,8 @@ self.addEventListener("fetch", (event) => {
   url.search = "";
   url.hash = "";
   const path = url.href === resolve("index.html") ? shell[0] : url.href;
-  if (!shell.includes(path) && !models.includes(path)) return;
+  if (!shell.includes(path) && !models.includes(path) && !speech.includes(path))
+    return;
   event.respondWith(
     (async () => {
       const cache = await caches.open(version);

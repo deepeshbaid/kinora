@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node tools/build.js",
     "test": "node --test tests/*.test.js",
-    "check": "npm run build && npm test && node tests/browser.js && node tests/day.js && node tests/site.js",
+    "check": "npm run build && npm test && node tests/browser.js && node tests/day.js && node tests/speech.js && node tests/site.js",
     "start": "node tools/serve.js",
     "capture": "node tools/capture.js",
     "mesh": "node tools/mesh.js"
@@ -14,7 +14,8 @@
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@mediapipe/tasks-vision": "1.4.0",
     "lucide": "1.91.0",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "vosk-browser": "0.0.8"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

@@ -49,12 +49,10 @@ try {
     class Speech {
       static async available(opts) {
         window.checked = opts;
-        return window.speechState || "downloadable";
+        return "available";
       }
-      static async install(opts) {
-        window.installed = opts;
-        window.speechState = "available";
-        return true;
+      stop() {
+        this.onend?.();
       }
       get processLocally() {
         return !!this.local;
@@ -81,18 +79,16 @@ try {
   });
   await p.selectOption("#dayLanguage", "hi-IN");
   await click("daySpeak");
-  assert.match(await txt("daySpeak"), /Get voice pack/);
-  await click("daySpeak");
-  assert.deepEqual(await p.evaluate(() => window.installed), {
-    langs: ["hi-IN"],
-    processLocally: true,
-  });
-  await click("daySpeak");
+  assert.equal(await p.evaluate(() => window.rec.continuous), true);
   assert.equal(
     await p.evaluate(() => window.rec.processLocally && window.rec.lang),
     "hi-IN",
   );
   await p.evaluate(() => window.say("आज मैं थका हूँ बीस मिनट पैरों की कसरत"));
+  assert.ok(await p.isHidden("#dayApply"));
+  assert.equal(await txt("daySpeak"), "Stop");
+  await click("daySpeak");
+  await click("dayApply");
   assert.match(await txt("daySummary"), /20 min/);
   assert.equal(
     await p.getAttribute('[data-pace="easy"]', "aria-pressed"),
@@ -101,27 +97,42 @@ try {
   await p.selectOption("#dayLanguage", "en-IN");
   await click("daySpeak");
   assert.equal(await p.evaluate(() => window.rec.lang), "en-IN");
-  await p.evaluate(() => window.say("I want to play cricket for 45 minutes"));
+  await p.evaluate(() => window.say("I want to play cricket"));
+  await p.evaluate(() => {
+    window.prior = window.rec;
+    window.rec.onend();
+  });
+  await p.waitForFunction(() => window.prior !== window.rec);
+  await p.evaluate(() => window.say("for 45 minutes"));
+  await click("dayVoicePause");
+  assert.equal(await txt("dayVoicePause"), "Resume");
+  await click("dayVoicePause");
+  await p.evaluate(() => window.say("today"));
+  await click("daySpeak");
+  assert.equal(
+    await p.inputValue("#dayText"),
+    "I want to play cricket for 45 minutes today",
+  );
+  assert.ok(await p.isDisabled("#dayStart"));
+  await click("dayApply");
   assert.ok((await moves()).includes("Fast bowling"));
   assert.equal(
     await p.evaluate(() => JSON.stringify(localStorage).includes("cricket")),
     false,
   );
   await click("daySpeak");
-  await click("daySpeak");
+  await p.evaluate(() => window.say("new text"));
+  await click("dayDiscard");
   await p.evaluate(() => window.say("I want a rest day"));
+  assert.equal(
+    await p.inputValue("#dayText"),
+    "I want to play cricket for 45 minutes today",
+  );
   assert.match(await txt("daySummary"), /45 min/);
   await click("daySpeak");
   await p.evaluate(() => window.rec.onerror({ error: "not-allowed" }));
   assert.match(await txt("dayStatus"), /permission denied/);
-  await p.evaluate(() => {
-    Object.defineProperty(window, "SpeechRecognition", { value: undefined });
-    Object.defineProperty(window, "webkitSpeechRecognition", {
-      value: undefined,
-    });
-  });
-  await click("daySpeak");
-  assert.match(await txt("dayStatus"), /unavailable/);
+
   await p.fill("#dayText", "5 minutes of legs");
   await click("dayApply");
   for (const width of [320, 390, 768, 900, 1024, 1440]) {

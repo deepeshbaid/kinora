@@ -1,3 +1,4 @@
+import { speechWorker } from "./speech-worker.js";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -34,10 +35,17 @@ const out = await build({
   legalComments: "inline",
   loader: { ".bin": "binary", ".webp": "dataurl" },
 });
+const speech = speechWorker();
+const pack = (name) => b64("assets/voice-" + name + ".bin");
 const parts = {
+  VOICE: Buffer.from(speech).toString("base64"),
+  EN: pack("en"),
+  HI: pack("hi"),
   CODE: out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script"),
   NOTICES: [
     "assets/ATTRIBUTION.md",
+    "assets/VOICE.md",
+    "node_modules/uuid/LICENSE.md",
     "assets/CC-BY-SA-4.0.txt",
     mp + "LICENSE",
     mp + "NOTICE",
@@ -62,7 +70,15 @@ writeFileSync(
   read("index.html").replace(/@@(\w+)@@/g, (_, key) => parts[key]),
 );
 mkdirSync("dist/site", { recursive: true });
-const webParts = { ...parts, LOADER: "", WASM: "", TASK: "" };
+const webParts = {
+  ...parts,
+  VOICE: "",
+  EN: "",
+  HI: "",
+  LOADER: "",
+  WASM: "",
+  TASK: "",
+};
 writeFileSync(
   "dist/site/index.html",
   read("index.html")
@@ -95,6 +111,9 @@ for (const [id, source] of Object.entries({
   task: "assets/pose.task",
 }))
   copyFileSync(source, "dist/site/" + id + ".bin");
+writeFileSync("dist/site/speech.bin", speech);
+for (const name of ["voice-en.bin", "voice-hi.bin"])
+  copyFileSync("assets/" + name, "dist/site/" + name);
 const resources = [
   "manifest.webmanifest",
   "icon-180.png",
@@ -109,6 +128,9 @@ for (const file of [
   "loader.bin",
   "wasm.bin",
   "task.bin",
+  "speech.bin",
+  "voice-en.bin",
+  "voice-hi.bin",
 ])
   hash.update(readFileSync("dist/site/" + file));
 writeFileSync(

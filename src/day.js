@@ -42,13 +42,16 @@ const template = `
     <p>Tell Kinora your mood, goals and time. Or start with a balanced hour.</p>
     <button id="dayJump">See my 60 min workout ↓</button>
     <div class="day-input">
-      <textarea id="dayText" maxlength="400" rows="2" aria-label="Describe today’s workout in Hindi or English" placeholder="I have half an hour. Let’s work legs and core."></textarea>
+      <textarea id="dayText" maxlength="4000" rows="2" aria-label="Describe today’s workout in Hindi or English" placeholder="I have half an hour. Let’s work legs and core."></textarea>
       <div class="row"><select id="dayLanguage" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select>
        <button id="daySpeak" aria-pressed="false">${icon("Mic")}<span>Speak</span></button>
+       <span id="dayVoiceTime" hidden>0:00</span>
+       <button id="dayVoicePause" hidden>Pause</button>
+       <button id="dayDiscard" hidden>Discard</button>
        <button id="dayApply" class="accent">Plan it ${icon("ArrowRight")}</button>
       </div>
     </div>
-    <small id="dayStatus" role="status">Hindi or English · Voice needs a supported browser and a local speech pack.</small>
+    <small id="dayStatus" role="status">Tap Speak, then Stop when done. First use may download a local voice pack (41–47 MB).</small>
     <div class="day-pills day-examples">${examples.map(([label], i) => '<button data-example="' + i + '">' + label + "</button>").join("")}</div>
     <div class="day-line row spaced"><b>Target areas & activities</b><button id="dayClear">Reset all</button></div>
     <div class="day-pills" id="dayFocus">${Object.entries(groups)
@@ -101,7 +104,13 @@ export function createDay(api) {
     button: $("daySpeak"),
     language: $("dayLanguage"),
     status: $("dayStatus"),
-    accept: (phrase) => apply(phrase, true),
+    field: text,
+    accept: (phrase) => {
+      text.value = phrase;
+      pending = true;
+      disableStart();
+      $("dayJump").textContent = "Update my plan ↓";
+    },
     busy: (value) => {
       listening = value;
       disableStart();
@@ -244,15 +253,14 @@ export function createDay(api) {
       $("dayPreview").scrollIntoView({ block: "start" });
     }
   }
-  function apply(phrase, voice = false) {
+  function apply(phrase) {
     cancel();
     text.value = phrase;
     pref = interpret(phrase);
     pending = false;
-    if (!voice)
-      $("dayStatus").textContent = phrase
-        ? "Plan updated. Check the focus, pace and time below."
-        : "Your default is a 60-minute full-body session.";
+    $("dayStatus").textContent = phrase
+      ? "Plan updated. Check the focus, pace and time below."
+      : "Your default is a 60-minute full-body session.";
     refresh();
     showPreview();
   }
@@ -265,7 +273,7 @@ export function createDay(api) {
     $("dayJump").textContent = "Update my plan ↓";
   };
   text.onkeydown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    if (!listening && e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       apply(text.value);
     }

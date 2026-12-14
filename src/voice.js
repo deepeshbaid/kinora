@@ -156,7 +156,6 @@ export function localSpeech({ button, language, status, field, accept, busy }) {
     field.readOnly = active;
     language.disabled = active;
     language.hidden = active;
-    $("dayApply").hidden = active;
     $("dayJump").disabled = active;
     button.disabled = state === "finishing";
     button.setAttribute("aria-pressed", String(live));
@@ -184,28 +183,27 @@ export function localSpeech({ button, language, status, field, accept, busy }) {
     }
     timer();
   }
-  function close(keep, message) {
+  function close(outcome, message) {
     const phrase = combine(done, draft);
     session?.abort();
     session = null;
     engine = null;
-    setState("idle");
     field.value = original;
-    if (keep && phrase) accept(phrase);
-    say(
-      message ||
-        (phrase
-          ? "Mic off. Edit the words, then tap Plan it."
-          : "Mic off. No words detected. Try again or type."),
-    );
+    setState("idle");
+    if (phrase && outcome === "plan") return accept(phrase);
+    if (phrase && outcome === "draft") {
+      field.value = phrase;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    say(message || "Mic off. No words detected. Try again or type.");
   }
   function cancel() {
     if (session)
-      close(false, "Voice discarded. Your original text is unchanged.");
+      close("discard", "Voice discarded. Your original text is unchanged.");
   }
   function fail(message, force = false) {
     if (force) forced = true;
-    close(true, message);
+    close("draft", message);
   }
   async function listen(resume) {
     if (!resume) {
@@ -251,7 +249,7 @@ export function localSpeech({ button, language, status, field, accept, busy }) {
       await engine.start();
       if (signal.aborted) return;
       setState("listening");
-      say("Listening on this device. Pause for a break or tap Stop when done.");
+      say("Listening on this device. Tap Stop to build your plan.");
     } catch (e) {
       if (signal.aborted) return;
       fail(
@@ -265,7 +263,7 @@ export function localSpeech({ button, language, status, field, accept, busy }) {
     }
   }
   async function finish(hold) {
-    if (state === "paused") return close(true);
+    if (state === "paused") return close("plan");
     if (state !== "listening") return;
     const { signal } = session;
     setState("finishing");
@@ -282,16 +280,16 @@ export function localSpeech({ button, language, status, field, accept, busy }) {
       if (signal.aborted) return;
       if (stalled)
         return close(
-          true,
+          "draft",
           "Mic off. Check the end of your draft before planning.",
         );
-      if (!hold) return close(true);
+      if (!hold) return close("plan");
       done = combine(done, draft);
       draft = "";
       setState("paused");
-      say("Mic paused. Resume to add more or Stop to edit.");
+      say("Mic paused. Resume to add more or Stop to build your plan.");
     } catch {
-      if (!signal.aborted) close(true, "Mic off. Check your draft.");
+      if (!signal.aborted) close("draft", "Mic off. Check your draft.");
     } finally {
       clearTimeout(timeout);
     }
@@ -308,11 +306,11 @@ export function localSpeech({ button, language, status, field, accept, busy }) {
     say(
       "Speak in " +
         language.selectedOptions[0].text +
-        ". Tap Stop to review your words.",
+        ". Tap Stop to build your plan.",
     );
   function hide() {
     if (session)
-      close(true, "Mic off because you left the page. Check your draft.");
+      close("draft", "Mic off because you left the page. Check your draft.");
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) hide();

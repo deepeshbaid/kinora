@@ -66,6 +66,10 @@ On the installed Edge build, the browser exposed the speech interface but report
 
 In Edge, a synthetic English audio stream produced an editable request for a 45-minute cricket session. Hindi mode stayed open beyond 25 seconds with a synthetic microphone. [Speech tests](tests/speech.js) exercise both models, track shutdown, offline access and hiding the page. [Planner tests](tests/day.js) cover a simulated browser recognizer ending between phrases, restoring previous text, and reviewing results. No participant audio was used. Recognition accuracy for individual speakers remains unverified.
 
+### Version 1.3.2 · Plan on Stop
+
+Tapping **Stop** now builds the workout after the final speech result arrives. This also works from a paused session. The transcript stays editable. Starting the workout remains a separate choice. [Planner tests](tests/day.js) cover Hindi and English requests, pauses, discarded speech, silence and failed recognition.
+
 ## Document
 
 [README](README.md) includes a one-minute walkthrough, local setup, asset sources and model limitations. [AGENTS.md](AGENTS.md) records the privacy, attribution and test constraints. The in-app guide includes interactive navigation and bundled third-party notices.

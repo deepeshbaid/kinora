@@ -88,7 +88,8 @@ try {
   assert.ok(await p.isHidden("#dayApply"));
   assert.equal(await txt("daySpeak"), "Stop");
   await click("daySpeak");
-  await click("dayApply");
+  assert.ok(await p.isHidden("#dayApply"));
+  assert.ok(await p.isEnabled("#dayStart"));
   assert.match(await txt("daySummary"), /20 min/);
   assert.equal(
     await p.getAttribute('[data-pace="easy"]', "aria-pressed"),
@@ -106,6 +107,7 @@ try {
   await p.evaluate(() => window.say("for 45 minutes"));
   await click("dayVoicePause");
   assert.equal(await txt("dayVoicePause"), "Resume");
+  assert.match(await txt("daySummary"), /20 min/);
   await click("dayVoicePause");
   await p.evaluate(() => window.say("today"));
   await click("daySpeak");
@@ -113,8 +115,8 @@ try {
     await p.inputValue("#dayText"),
     "I want to play cricket for 45 minutes today",
   );
-  assert.ok(await p.isDisabled("#dayStart"));
-  await click("dayApply");
+  assert.ok(await p.isEnabled("#dayStart"));
+  assert.match(await txt("daySummary"), /45 min/);
   assert.ok((await moves()).includes("Fast bowling"));
   assert.equal(
     await p.evaluate(() => JSON.stringify(localStorage).includes("cricket")),
@@ -130,7 +132,19 @@ try {
   );
   assert.match(await txt("daySummary"), /45 min/);
   await click("daySpeak");
+  await click("daySpeak");
+  assert.match(await txt("dayStatus"), /No words/);
+  assert.match(await txt("daySummary"), /45 min/);
+  await click("daySpeak");
+  await p.evaluate(() => window.say("10 minutes of yoga"));
+  await click("dayVoicePause");
+  await click("daySpeak");
+  assert.match(await txt("daySummary"), /10 min/);
+  await click("daySpeak");
+  await p.evaluate(() => window.say("30 minutes of arms"));
   await p.evaluate(() => window.rec.onerror({ error: "not-allowed" }));
+  assert.match(await txt("daySummary"), /10 min/);
+  assert.ok(await p.isVisible("#dayApply"));
   assert.match(await txt("dayStatus"), /permission denied/);
 
   await p.fill("#dayText", "5 minutes of legs");

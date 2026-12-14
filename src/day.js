@@ -51,7 +51,7 @@ const template = `
        <button id="dayApply" class="accent">Plan it ${icon("ArrowRight")}</button>
       </div>
     </div>
-    <small id="dayStatus" role="status">Tap Speak, then Stop when done. First use may download a local voice pack (41–47 MB).</small>
+    <small id="dayStatus" role="status">Tap Speak, then Stop to build your plan. First use may download a local voice pack (41–47 MB).</small>
     <div class="day-pills day-examples">${examples.map(([label], i) => '<button data-example="' + i + '">' + label + "</button>").join("")}</div>
     <div class="day-line row spaced"><b>Target areas & activities</b><button id="dayClear">Reset all</button></div>
     <div class="day-pills" id="dayFocus">${Object.entries(groups)
@@ -99,18 +99,14 @@ export function createDay(api) {
   const disableStart = () => {
     $("dayStart").disabled = pending || listening || !plan;
     $("daySheet").disabled = $("dayStart").disabled;
+    $("dayApply").hidden = listening || (!pending && !!text.value);
   };
   const cancel = localSpeech({
     button: $("daySpeak"),
     language: $("dayLanguage"),
     status: $("dayStatus"),
     field: text,
-    accept: (phrase) => {
-      text.value = phrase;
-      pending = true;
-      disableStart();
-      $("dayJump").textContent = "Update my plan ↓";
-    },
+    accept: apply,
     busy: (value) => {
       listening = value;
       disableStart();
@@ -258,10 +254,12 @@ export function createDay(api) {
     text.value = phrase;
     pref = interpret(phrase);
     pending = false;
-    $("dayStatus").textContent = phrase
-      ? "Plan updated. Check the focus, pace and time below."
-      : "Your default is a 60-minute full-body session.";
     refresh();
+    $("dayStatus").textContent = !phrase
+      ? "Your default is a 60-minute full-body session."
+      : plan
+        ? "Your workout is ready. Edit the text to make changes."
+        : "Review the notes before planning.";
     showPreview();
   }
   text.oninput = () => {

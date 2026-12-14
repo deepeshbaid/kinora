@@ -1,6 +1,6 @@
 # Kinora · Movement Studio
 
-[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Download offline](https://github.com/deepeshbaid/kinora/releases/latest) · [Build journal](EVIDENCE.md)
+[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Try Live Form Check without a camera](https://deepeshbaid.github.io/kinora/?form=squat) · [Download offline](https://github.com/deepeshbaid/kinora/releases/latest) · [Build journal](EVIDENCE.md)
 
 When a client asks how a hip hinge differs from a squat, a trainer can put the two movements side by side, rotate them, freeze the same moment and point to the knees. Then they can use those same demonstrations to run a workout. No camera, account or paid service is required.
 
@@ -14,10 +14,11 @@ Try [one squat from two views](https://deepeshbaid.github.io/kinora/#guide). A s
 
 ## A one-minute demo
 
-1. Open [Squat vs hip hinge](https://deepeshbaid.github.io/kinora/#squat-vs-hinge). Drag the models to the side. Select **Hip angle** and compare the traces. The numbers describe the illustrated poses and are not targets for a client.
-2. Open [Squat](https://deepeshbaid.github.io/kinora/#squat) and select **Show steps → Bottom**. Read the cue and ask the question on the card.
-3. Open [Session](https://deepeshbaid.github.io/kinora/#session). In an empty plan, choose **Load example → Run session**. Log a set, pause the rest timer and skip ahead.
-4. In **Camera lab**, rotate one frozen squat. The projected angle changes while the model's angle stays fixed. Test the AI on all seven views.
+1. Open [Live Form Check](https://deepeshbaid.github.io/kinora/?form=squat) and select **Try demo**. After one squat, select **Try short rep**. Both reps count, but the short one turns the feedback from green **On track** to red **Outside range**. Look for the gap in degrees. No camera needed.
+2. Open [Squat vs hip hinge](https://deepeshbaid.github.io/kinora/#squat-vs-hinge). Drag the models to the side. Select **Hip angle** and compare the traces. The numbers describe the illustrated poses and are not targets for a client.
+3. Open [Squat](https://deepeshbaid.github.io/kinora/#squat) and select **Show steps → Bottom**. Read the cue and ask the question on the card.
+4. Open [Session](https://deepeshbaid.github.io/kinora/#session). In an empty plan, choose **Load example → Run session**. Log a set, pause the rest timer and skip ahead.
+5. In **Camera lab**, rotate one frozen squat. The projected angle changes while the model's angle stays fixed. Test the AI on all seven views.
 
 ![Trainer view during a squat demonstration](docs/trainer.png)
 

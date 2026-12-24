@@ -186,6 +186,7 @@ export class FormTracker {
     this.started = false;
     this.active = false;
     this.turn = false;
+    this.held = false;
     this.peak = 0;
     this.depth = 0;
     this.lastTime = null;
@@ -215,6 +216,7 @@ export class FormTracker {
     if (this.started && !this.active && progress > 0.32) {
       this.active = true;
       this.turn = false;
+      this.held = false;
       this.peak = 0;
       this.holdAngle = values[0];
       this.holdSince = now;
@@ -232,7 +234,11 @@ export class FormTracker {
         this.peak = travel;
         this.depth = values[0];
       }
-      this.turn = this.peak - travel > Math.min(10, span * 0.15);
+      // Once a hold has been graded, keep that result as the joint leaves
+      // the hold window. A deeper excursion can still replace the turn.
+      const retreat = this.peak - travel;
+      if (now - this.holdSince >= 750 && retreat <= 3) this.held = true;
+      this.turn = retreat > (this.held ? 3 : Math.min(10, span * 0.15));
       if (this.turn && home) {
         completed = true;
         this.reps++;

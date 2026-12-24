@@ -52,6 +52,20 @@ test("a paused short squat gets live feedback before the return", () => {
   assert.equal(r.reps, 0);
   assert.equal(t.read(rigPoints(squat, 0.385), 1900).level, 0);
 });
+test("a graded short hold stays flagged through a gradual return", () => {
+  const tracker = new FormTracker(squat);
+  tracker.read(rigPoints(squat, 0), 0);
+  for (let i = 1; i <= 15; i++) tracker.read(rigPoints(squat, 0.215), i * 100);
+  for (let i = 1; i <= 28; i++) {
+    const result = tracker.read(
+      rigPoints(squat, Math.max(0, 0.215 - i * 0.009)),
+      1500 + i * 100,
+    );
+    assert.equal(result.level, 2, "return frame " + i);
+    assert.match(result.cue, /below target/);
+  }
+  assert.equal(tracker.reps, 1);
+});
 test("missing samples and mid-rep starts cannot create a rep", () => {
   const t = new FormTracker(squat);
   const top = rigPoints(squat, 0),

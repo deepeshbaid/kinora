@@ -70,6 +70,12 @@ In Edge, a synthetic English audio stream produced an editable request for a 45-
 
 Tapping **Stop** now builds the workout after the final speech result arrives. This also works from a paused session. The transcript stays editable. Starting the workout remains a separate choice. [Planner tests](tests/day.js) cover Hindi and English requests, pauses, discarded speech, silence and failed recognition.
 
+### Version 1.4.0 · Form replay
+
+The rep counter could flag a short turn after the person started standing up. The live view now pins the turn while the current joint continues moving. [Rep history](src/reps.js) holds a bounded joint trace and up to two stills per completed rep. [The overlay](src/overlay.js) projects a reference direction around the measured joint. The [camera-free walkthrough](https://deepeshbaid.github.io/kinora/?form=squat&replay) runs the short squat and full squat through the same tracker as the camera. Choose **Overlay rep 2** for a comparison synchronized at the turn.
+
+[Geometry and history tests](tests/replay.test.js) cover short and full reps for all 14 exercises, reflected views, custom goals, interruptions, secondary gaps, long holds and eviction. [Browser checks](tests/replay.js) use a generated squat video through the real pose model, check the still opt-out and stream release, exercise scrubbing and overlays, and download PNGs at phone and desktop layouts. The camera input was synthetic. These tests do not establish tracking accuracy on people or suitability of an angle for a particular athlete.
+
 ## Document
 
 [README](README.md) includes a one-minute walkthrough, local setup, asset sources and model limitations. [AGENTS.md](AGENTS.md) records the privacy, attribution and test constraints. The in-app guide includes interactive navigation and bundled third-party notices.

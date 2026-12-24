@@ -1,6 +1,10 @@
 # Kinora · Movement Studio
 
-[Open Kinora](https://deepeshbaid.github.io/kinora/) · [Plan my day](https://deepeshbaid.github.io/kinora/?plan) · [Try Live Form Check without a camera](https://deepeshbaid.github.io/kinora/?form=squat) · [Download offline](https://github.com/deepeshbaid/kinora/releases/latest) · [Build journal](EVIDENCE.md)
+[Watch Form replay](https://deepeshbaid.github.io/kinora/?form=squat&replay) · [Open Kinora](https://deepeshbaid.github.io/kinora/) · [Plan my day](https://deepeshbaid.github.io/kinora/?plan) · [Download offline](https://github.com/deepeshbaid/kinora/releases/latest) · [Build journal](EVIDENCE.md)
+
+**Which squat fell short?** Watch two illustrated reps. The first turns at 68° of knee bend, 48° below the model’s target. Tap **Overlay rep 2** to see the difference at the same joint. Drag the chart to compare both movements, then **Save set** for a side-by-side PNG. This demo runs locally without a camera, login or model download.
+
+![Kinora’s Form replay showing a short squat with the other rep overlaid in purple](docs/replay.png)
 
 **“I’m tired. I have 20 minutes for legs and glutes.”** Say it in Hindi or English, type it or tap a sample in [Plan my day](https://deepeshbaid.github.io/kinora/?plan). Review the timed circuit, shuffle it and take it into the 3D studio. You can pause a set for a form check and return to the same interval.
 
@@ -16,7 +20,7 @@ Try [one squat from two views](https://deepeshbaid.github.io/kinora/#guide). A s
 
 ## A one-minute demo
 
-1. Open [Live Form Check](https://deepeshbaid.github.io/kinora/?form=squat) and select **Try demo**. After one squat, select **Try short rep**. Both reps count, but the short one turns the feedback from green **On track** to red **Outside range**. Look for the gap in degrees. No camera needed.
+1. On the home screen, tap **Watch demo**. In [Form replay](https://deepeshbaid.github.io/kinora/?form=squat&replay), tap **Overlay rep 2 → Play joints**. The purple trace shows the full rep. Tap **Turn** for the annotated still. Switch **Joints only** on to export without the body image.
 2. Open [Plan my day](https://deepeshbaid.github.io/kinora/?plan) and tap **Tired · 20 min**. Start the workout, select **Finish early** to move past the warm-up, then **Live form check → Try demo → Back to set**. No microphone or camera needed.
 3. Open [Squat vs hip hinge](https://deepeshbaid.github.io/kinora/#squat-vs-hinge). Drag the models to the side. Select **Hip angle** and compare the traces. The numbers describe the illustrated poses and are not targets for a client.
 4. Open [Squat](https://deepeshbaid.github.io/kinora/#squat) and select **Show steps → Bottom**. Read the cue and ask the question on the card.
@@ -50,6 +54,14 @@ The large numbers show estimated angles now. A straight joint has 0° bend. The 
 
 The colour thresholds are demonstration settings. These are 2D comparisons with the illustration on one side of the body. The checker assumes you selected the right exercise, and cannot confirm safe technique. Never force an angle to match a colour.
 
+### Form replay
+
+- **During a set** the highlighted joint and dashed cyan guide show the estimated direction and reference angle. A small pinned still keeps the turn visible while the live angle changes. The model checks the main target at a pause or turn. Secondary ranges follow the movement.
+- **Review set** stops the camera and pauses a running workout interval. Choose a rep to inspect the turn and, when present, the largest secondary gap sustained for at least 150 ms. A flagged rep can still count. Each thumbnail shows its largest retained difference from a target. The threshold for a flag uses the edge of the allowed range.
+- **Play joints** or drag the chart to inspect the tracked positions between stills. **Overlay** selects the other same-side rep closest to the main target. The purple diagram is scaled to the selected segment, anchored at its joint and synchronized at the turn. Different timing, camera placement and projection affect the comparison.
+- **Save PNG** exports the selected moment. **Save set** exports one highlight per retained rep when two or more are available. Enable **Joints only** to exclude photos from both exports. To keep camera pixels out of the replay entirely, uncheck **Include camera stills** before starting.
+- **Clear set**, starting another set, changing the target, side or movement, and closing the checker discard the in-memory history. Downloaded PNGs remain on your device.
+
 ## Install on a phone or computer
 
 Open the live HTTPS site and tap **Install app**. Use the installation prompt if available. On iPhone and iPad, use Safari → Share → Add to Home Screen → Open as Web App. On Android, use Chrome → Add to Home screen → Install. On desktop, use Chrome or Edge's install option or Safari’s Add to Dock.
@@ -58,7 +70,7 @@ The site saves the studio after the first successful service worker install. Sel
 
 ## Analytics and local data
 
-The hosted app offers opt-in Microsoft Clarity cookies and session replay. The script is loaded only after acceptance. Advertising storage is denied. The video and plan dialogs, active trainer panel, search field and plan count are marked for masking. Your plan and analytics choice are saved in browser storage when available. Choose **Info → Analytics settings** to turn analytics off. The ZIP contains no analytics tag. MediaPipe analyzes video locally. The hosted live checker opens a separate page that skips Clarity regardless of the saved choice. It requests video only. Frames are processed in memory without recording or upload. Stopping, leaving or hiding the checker closes the stream. The first camera start needs the model files unless already saved.
+The hosted app offers opt-in Microsoft Clarity cookies and session replay. The script is loaded only after acceptance. Advertising storage is denied. The video and plan dialogs, active trainer panel, search field and plan count are marked for masking. Your plan and analytics choice are saved in browser storage when available. Choose **Info → Analytics settings** to turn analytics off. The ZIP contains no analytics tag. MediaPipe analyzes video locally. The hosted live checker opens a separate page that skips Clarity regardless of the saved choice. It requests video only. The last eight completed reps use in-memory joint traces and up to two optional stills per rep. Kinora does not record video, upload images or write them to browser storage. Stopping, leaving or hiding the checker closes the stream. The first camera start needs the model files unless already saved.
 
 ## Run the release
 

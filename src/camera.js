@@ -11,15 +11,24 @@ import {
   rigIndices,
 } from "./form.js";
 
+import {
+  RepJournal,
+  colors,
+  states,
+  summary,
+  directionCue,
+  describeGap,
+} from "./reps.js";
+import { replayHTML, replayPanel } from "./replay.js";
+import { drawPose, poseFrame } from "./overlay.js";
+
 const $ = (id) => document.getElementById(id);
 const text = (id, s) => {
   if ($(id).textContent !== String(s)) $(id).textContent = s;
 };
 const meter = (range) => range[0] + "–" + range[1] + "°";
-const colors = ["#bffa67", "#ffcf56", "#ff747d"];
-const states = ["On track", "Check form", "Outside range"];
 const frameHTML = `
-<div class="fc-top">
+<div id="fcLive"><div class="fc-top">
 <label>Movement<select id="fcExercise">${exercises.map((m) => '<option value="' + m.id + '">' + m.clip.name + "</option>").join("")}</select></label>
 <label>Body side<select id="fcSide"><option value="auto">Auto</option><option value="1">Right</option><option value="0">Left</option></select></label>
 <label>Lens<select id="fcLens"><option value="user">Front</option><option value="environment">Rear</option></select></label>
@@ -29,10 +38,16 @@ const frameHTML = `
 <div class="fc-stage">
 <video id="fcVideo" playsinline muted hidden></video><canvas id="fcImage" width="640" height="480" aria-label="Pose preview with live joint indicators"></canvas>
 <div class="fc-tag" id="fcMode">Preview</div>
-<div class="fc-tag fc-count"><span id="fcReps">0</span> reps</div>
+<div class="fc-tag fc-count"><span id="fcReps">0</span> <span id="fcUnit">reps</span></div>
+<div id="fcInstant" hidden><canvas id="fcStill"></canvas><div><b id="fcInstantLabel"></b><span id="fcInstantGap"></span></div></div>
+<div id="fcProgress"></div>
 </div>
-<div id="fcSignal" role="status"><b id="fcState"></b><span id="fcCue"></span></div>
+<div id="fcSignal" role="status"><b id="fcState"></b><div><span id="fcCue"></span><small id="fcHint"></small></div></div>
+<button id="fcReview" hidden><i data-i="ScanLine"></i><span id="fcReviewLabel"></span><i data-i="ChevronRight"></i></button>
 <div class="fc-actions"><button id="fcStart" class="accent"><i data-i="Video"></i>Start camera</button><button id="fcStop" hidden>Stop</button><button id="fcDemo"><i data-i="Play"></i>Try demo</button><button id="fcShort" hidden>Try short rep</button></div>
+<button id="fcShowcase"><i data-i="Play"></i><span><b>Spot the short rep</b><small>Watch two reps, then compare their stills · No camera</small></span><i data-i="ArrowRight"></i></button>
+<label id="fcConsent"><input id="fcPhotos" type="checkbox" checked>Include camera stills in this set’s replay</label>
+<small id="fcLocal">On this device only. Uncheck for joints only. New sets and closing the checker clear the replay.</small>
 </section>
 <section class="fc-panel">
 <div id="fcView" class="eyebrow"></div>
@@ -48,14 +63,14 @@ const frameHTML = `
 <p id="fcNote"></p>
 <div class="fc-key"><span>● Match</span><span>● Check</span><span>● Large gap</span></div>
 </section></div>
-<p class="fc-privacy">Processed here · No recording, audio or upload. Match the selected movement and camera view. These 2D estimates compare you with an illustration. They cannot confirm safe form. Never force a target.</p>
+<p class="fc-privacy">No video recording, audio or upload. Up to eight reps stay in memory for replay. Match the selected movement and camera view. These 2D estimates compare you with an illustration. They cannot confirm safe form. Never force a target.</p>
 <details><summary>How to read the angles and colours</summary>
 <p>A straight knee, elbow or hip reads near 0° of bend. Arm lift and torso tilt use vertical as zero. The numbers show your current angles. Kinora checks the first range when you pause or turn and keeps that result until the next rep. The other two ranges follow your movement. Auto selects one visible side. For a single-leg exercise, choose the moving leg.</p>
 <p>Green means on track for the current phase. Yellow means up to 12° outside a displayed range. Red means a larger difference. Grey means get into position or improve visibility. The windows are demonstration settings. Camera placement and tracking errors can change the result.</p>
-<p>A rep counts after you move away from the starting pose and return, including short reps. The end-of-rep result compares the main joint only. The demo uses projected 3D joints. The camera uses MediaPipe Pose estimates and does not identify the exercise for you.</p>
-</details>`;
+<p>A rep counts after you move away from the starting pose and return, including short reps. Replay marks the main angle at the turn and the largest sustained difference at a second joint. Cyan shows a comparison angle, not a full pose prediction. The demo uses projected 3D joints. The camera uses MediaPipe Pose estimates and does not identify the exercise for you.</p>
+</details></div>${replayHTML}`;
 
-export function openChecker({ id, studio, dialog, redraw }) {
+export function openChecker({ id, studio, dialog, redraw, showcase = false }) {
   dialog(
     "Live form check",
     '<div id="fc" data-clarity-mask="true">' + frameHTML + "</div>",
@@ -74,18 +89,36 @@ export function openChecker({ id, studio, dialog, redraw }) {
     raf,
     serial = 0,
     dead = false;
-  let since = 0,
+  let demoTime = 0,
+    tour = false,
+    demoSet = false,
     short = false,
     lastDraw = 0,
     previousTime = -1,
     lastValid = 0,
     lockedSide = null;
+  const journal = new RepJournal();
+  const review = replayPanel({
+    journal,
+    back: () => {
+      buttons();
+      $("fcReview").focus({ preventScroll: true });
+    },
+    clear: () => {
+      resetSet();
+      $("rpPrivate").checked = false;
+      preview();
+      blank("Start a new set when you’re ready.", "Set cleared");
+      $("fcStart").focus({ preventScroll: true });
+    },
+  });
   $("fcExercise").value = m.id;
   function setSignal(level, label, cue) {
     host.style.setProperty("--signal", colors[level] || "#c5ccd5");
     host.dataset.level = level;
     text("fcState", label);
     text("fcCue", cue);
+    if (level < 1) text("fcHint", "");
   }
   function ranges() {
     const goal = tracker.goal;
@@ -148,17 +181,26 @@ export function openChecker({ id, studio, dialog, redraw }) {
         "Place the camera at your side near floor level. Begin in a high plank with hands and feet visible.",
       );
     text("fcReps", 0);
-    blank("Choose a movement, then start the camera or try the demo.", "Ready");
+    blank("Watch for the highlighted joint and the cyan target line.", "Ready");
     preview();
   }
   function buttons() {
     const busy = mode === "camera" || mode === "loading",
       demo = mode === "demo";
-    $("fcStart").hidden = busy;
+    $("fcStart").hidden = busy || demo;
+    $("fcShowcase").hidden =
+      mode !== "preview" ||
+      !!journal.reps.length ||
+      tracker.goal !== Math.round(tracker.ref.goal);
+    $("fcConsent").hidden = $("fcLocal").hidden = mode !== "preview";
+    $("fcReview").hidden = !journal.reps.length || tour;
+    $("fcExercise").disabled = tour || !!$("sessionClock");
+    $("fcGoal").disabled = $("fcReset").disabled = tour;
+    $("fcLens").disabled = busy || demo;
     $("fcStop").hidden = mode === "preview";
     $("fcDemo").hidden = demo || busy;
-    $("fcShort").hidden = !demo;
-    $("fcLens").disabled = busy;
+    $("fcShort").hidden = !demo || tour;
+
     $("fcSide").disabled = demo;
     text(
       "fcStop",
@@ -172,93 +214,119 @@ export function openChecker({ id, studio, dialog, redraw }) {
           ? "Preparing"
           : "Live · local"
         : demo
-          ? short
-            ? "Demo · short rep"
-            : "Demo · full rep"
+          ? tour
+            ? short
+              ? "1 / 2 · Short rep"
+              : "2 / 2 · Full rep"
+            : short
+              ? "Demo · short rep"
+              : "Demo · full rep"
           : "Starting pose · " + m.view + " view",
     );
   }
-  function draw(points, result) {
-    const unit = Math.max(1, Math.min(canvas.width, canvas.height) / 360);
-    ctx.lineCap = "round";
-    for (const chain of [
-      [0, 1, 2],
-      [0, 3, 4, 5],
-    ]) {
-      for (let n = 1; n < chain.length; n++) {
-        const a = points[chain[n - 1]],
-          b = points[chain[n]];
-        if (!a || !b) continue;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.lineWidth = 5 * unit;
-        ctx.strokeStyle = "#07101699";
-        ctx.stroke();
-        ctx.lineWidth = 2 * unit;
-        ctx.strokeStyle = "#f3f7ffee";
-        ctx.stroke();
-      }
+  function snapshot(old) {
+    if (mode === "camera" && !$("fcPhotos").checked) return null;
+    const still = old || document.createElement("canvas");
+    if (still.width !== canvas.width || still.height !== canvas.height) {
+      still.width = canvas.width;
+      still.height = canvas.height;
     }
-    const drawn = new Set();
-    for (const [i, key] of m.metrics.entries()) {
-      const chain = checks[key][1],
-        joint = chain.length === 2 ? chain[0] : chain[1],
-        p = points[joint];
-      if (!p || drawn.has(joint)) continue;
-      drawn.add(joint);
-      const color =
-        result && result.level >= 0 ? colors[result.rows[i].level] : "#d6e5ff";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, (i === 0 ? 8 : 5) * unit, 0, Math.PI * 2);
-      ctx.lineWidth = 2 * unit;
-      ctx.strokeStyle = "#101517";
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.stroke();
-      if (i !== 0 || !result) continue;
-      const size = Math.max(16, 15 * unit);
-      ctx.font = "bold " + size + "px system-ui";
-      const dx = p.x > canvas.width / 2 ? -size * 4.2 : size;
-      const x = Math.max(4, Math.min(canvas.width - size * 3.5, p.x + dx)),
-        y = Math.max(size * 2.6, p.y - size * 2.25);
-      ctx.fillStyle = "#0a1016ed";
-      ctx.beginPath();
-      ctx.roundRect(x, y, size * 3.3, size * 1.65, 7);
-      ctx.fill();
-      ctx.fillStyle = color;
-      ctx.fillText(
-        result.rows[0].current + "°",
-        x + 0.3 * size,
-        y + size * 1.2,
-      );
-    }
+    still.getContext("2d").drawImage(canvas, 0, 0);
+    return still;
+  }
+  function instant(frame, label) {
+    const row = frame.rows[frame.index];
+    const tag = $("fcInstant");
+    tag.hidden = false;
+    tag.style.setProperty("--mark", colors[row.level]);
+    text("fcInstantLabel", label + " · " + row.current + "°");
+    text("fcInstantGap", describeGap(row));
+    poseFrame($("fcStill"), frame, frame.index, frame.image, true, false);
+  }
+  function clearMoment() {
+    $("fcInstant").hidden = true;
+    $("fcStill").width = 1;
+    $("fcProgress").style.transform = "scaleX(0)";
   }
   function report(p, now, side) {
     const result = tracker.read(p, now);
     if (!result) {
+      journal.reset();
+      clearMoment();
       blank("Show the measured joints clearly.");
       return;
     }
-    draw(p, result);
-    setSignal(
-      result.level,
-      result.level === -1 ? "Set up" : states[result.level],
-      result.cue,
+    const item = journal.record(
+      result,
+      p,
+      now,
+      side,
+      canvas.width,
+      canvas.height,
+      snapshot,
     );
-    const issue = result.rows.find((r) => r.level === result.level);
+    if (result.interrupted || result.level < 0) clearMoment();
+    if (item) {
+      const { status, label } = summary(item);
+      instant(item.focus, "Rep " + item.number);
+      text(
+        "fcReviewLabel",
+        "Review set · Rep " + item.number + " · " + label + " · " + status,
+      );
+      buttons();
+    } else if (result.returning && journal.peak) {
+      if ($("fcInstant").hidden) instant(journal.peak, "Turn");
+    } else if (result.active && !$("fcInstant").hidden) clearMoment();
+    const historical = result.returning || !!result.lastRep;
+    const live = result.rows.map((r, i) =>
+      result.level < 0 || (i === 0 && historical) ? { ...r, level: -1 } : r,
+    );
+    const focus = live.findIndex((r) => r.level === 2);
+    const index =
+      focus >= 0
+        ? focus
+        : Math.max(
+            0,
+            live.findIndex((r) => r.level === 1),
+          );
+    drawPose(
+      ctx,
+      p,
+      live,
+      index,
+      result.level >= 0 && (index !== 0 || !historical),
+    );
+    $("fcProgress").style.transform =
+      "scaleX(" + (result.level < 0 ? 0 : result.progress) + ")";
+    const last = result.lastRep && journal.reps.at(-1);
+    const missed = last && result.level === 0 && last.focus.index !== 0;
+    const issue = missed ? summary(last).row : result.rows[result.focus];
+    const signal = missed ? issue.level : result.level;
+    setSignal(
+      signal,
+      signal === -1 ? "Set up" : states[signal],
+      missed
+        ? "Last rep · " + checks[issue.key][0] + " " + describeGap(issue)
+        : result.cue,
+    );
+    if (signal > 0)
+      text(
+        "fcHint",
+        directionCue({ ...issue, current: issue.center + issue.delta }),
+      );
     text(
       "fcNote",
-      result.level > 0
-        ? checks[issue.key][3] + " Stay within your comfortable range."
+      signal > 0
+        ? "Check the camera view and stay within your comfortable range."
         : "Coach’s cue · " + notes[m.id][0],
     );
     text("fcPhase", result.phase);
     text("fcReps", result.reps);
+    text("fcUnit", result.reps === 1 ? "rep" : "reps");
     text("fcTracking", side + " · 2D");
     result.rows.forEach((r, i) => {
       text("fcAngle" + i, r.current + "°");
-      $("fcAngle" + i).style.color = result.level < 0 ? "" : colors[r.level];
+      $("fcAngle" + i).style.color = colors[live[i].level] || "";
       if (i) text("fcBand" + i, meter(r.range) + " now");
     });
     text(
@@ -305,7 +373,11 @@ export function openChecker({ id, studio, dialog, redraw }) {
     });
   }
   function preview() {
-    draw(renderRig(0));
+    drawPose(
+      ctx,
+      renderRig(0),
+      m.metrics.map((key) => ({ key, level: -1, center: 0 })),
+    );
     buttons();
   }
   function stop(restore = true) {
@@ -322,12 +394,20 @@ export function openChecker({ id, studio, dialog, redraw }) {
     detector?.close();
     detector = null;
     mode = "preview";
+    tour = false;
+    journal.reset();
+    clearMoment();
     lockedSide = null;
     previousTime = -1;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (restore && !dead) {
       preview();
-      blank("Camera off. Start again for a new set.", "Stopped");
+      blank(
+        journal.reps.length
+          ? "Review your set or start again to clear it."
+          : "Start again for a new set.",
+        "Stopped",
+      );
     }
   }
   function resetSet() {
@@ -335,24 +415,56 @@ export function openChecker({ id, studio, dialog, redraw }) {
     lockedSide = null;
     text("fcReps", 0);
     text("fcLast", "");
-    since = performance.now();
+    text("fcUnit", "reps");
+    clearMoment();
+    journal.clear();
+    $("rpPrivate").checked = false;
+    $("fcReview").hidden = true;
+    demoTime = 0;
     lastDraw = 0;
     lastValid = 0;
     ranges();
   }
-  function demo() {
+  function showReview(first = false) {
+    host.dispatchEvent(new Event("review"));
+    stop();
+    if (journal.reps.length)
+      review.open(m, demoSet, first ? journal.reps[0] : journal.reps.at(-1));
+  }
+  function demo(paired = false) {
     stop(false);
     dialogEl.scrollTop = 0;
     mode = "demo";
+    tour = paired;
+    demoSet = true;
+    if (tour) {
+      short = true;
+      $("fcGoal").value = Math.round(tracker.ref.goal);
+    }
     resetSet();
     buttons();
+    const duration = tour ? 3300 : 4400;
+    // Advance by rendered time. A slow GPU should still show the beginning,
+    // turn and return instead of skipping a whole phase of the demo.
     const tick = (now) => {
       if (mode !== "demo" || dead) return;
-      if (now - lastDraw > 40) {
+      if (!lastDraw || now - lastDraw >= 40) {
+        if (lastDraw) demoTime += Math.min(140, now - lastDraw);
         lastDraw = now;
-        const phase = ((now - since) % 4400) / 4400;
-        const t = short ? Math.min(phase, 1 - phase) * 0.43 : phase;
-        report(renderRig(t), now, "Model");
+        const phase = (demoTime % duration) / duration;
+        const t = short
+          ? Math.min(1, Math.min(phase, 1 - phase) / 0.3) * 0.215
+          : phase;
+        report(renderRig(t), demoTime, "Model");
+        if (tour && journal.reps.length === 1 && short) {
+          short = false;
+          demoTime = duration;
+          buttons();
+        }
+        if (tour && journal.reps.length === 2) {
+          showReview(true);
+          return;
+        }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -361,6 +473,8 @@ export function openChecker({ id, studio, dialog, redraw }) {
   function lost(now, message) {
     if (now - lastValid > 350) {
       tracker.reset();
+      journal.reset();
+      clearMoment();
       lockedSide = null;
     }
     blank(message, "No score");
@@ -409,8 +523,10 @@ export function openChecker({ id, studio, dialog, redraw }) {
         if (observation.reason) lost(now, observation.reason);
         else {
           lastValid = now;
-          if (lockedSide !== null && lockedSide !== observation.side)
+          if (lockedSide !== null && lockedSide !== observation.side) {
             tracker.reset();
+            journal.reset();
+          }
           report(observation.points, now, observation.side ? "Right" : "Left");
           if (tracker.active || !["drive", "legcurl", "sideleg"].includes(m.id))
             lockedSide = observation.side;
@@ -432,6 +548,7 @@ export function openChecker({ id, studio, dialog, redraw }) {
     stop(false);
     dialogEl.scrollTop = 0;
     mode = "loading";
+    demoSet = false;
     resetSet();
     buttons();
     const token = serial,
@@ -491,14 +608,24 @@ export function openChecker({ id, studio, dialog, redraw }) {
     }
   }
   $("fcStart").onclick = start;
-  $("fcStop").onclick = () => stop();
+  $("fcStop").onclick = () => {
+    if (mode === "camera" && journal.reps.length) showReview();
+    else stop();
+  };
+  $("fcReview").onclick = () => showReview();
+  $("fcShowcase").onclick = () => demo(true);
   $("fcDemo").onclick = () => {
     short = false;
     demo();
   };
   $("fcShort").onclick = () => {
     short = !short;
-    demo();
+    tracker.reset();
+    journal.reset();
+    clearMoment();
+    demoTime = 0;
+    lastDraw = 0;
+    buttons();
   };
   $("fcExercise").onchange = () => {
     const running = mode;
@@ -507,9 +634,11 @@ export function openChecker({ id, studio, dialog, redraw }) {
     configure();
     resetSet();
     if (running === "demo") demo();
+    else buttons();
   };
   $("fcGoal").oninput = () => {
     resetSet();
+    buttons();
     blank("Use the selected goal at the turn.", "Target updated");
   };
   $("fcReset").onclick = () => {
@@ -518,12 +647,24 @@ export function openChecker({ id, studio, dialog, redraw }) {
   };
   $("fcSide").onchange = () => {
     resetSet();
+    buttons();
     blank("Begin in the starting pose.", "Side updated");
   };
   function hide() {
-    if (document.hidden && mode !== "preview") stop();
+    if (document.hidden) {
+      if (mode !== "preview") stop();
+      if (!$("review").hidden) {
+        review.close();
+        buttons();
+      }
+    }
   }
-  const leave = () => stop();
+  const leave = () => {
+    if (!$("review").hidden) review.close();
+    stop();
+    resetSet();
+    buttons();
+  };
   document.addEventListener("visibilitychange", hide);
   window.addEventListener("pagehide", leave);
   configure();
@@ -535,8 +676,11 @@ export function openChecker({ id, studio, dialog, redraw }) {
         " movements above.",
       "Squat selected",
     );
+  if (showcase) demo(true);
   return () => {
     dead = true;
+    review.close();
+    journal.clear();
     stop(false);
     window.removeEventListener("pagehide", leave);
     document.removeEventListener("visibilitychange", hide);

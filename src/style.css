@@ -1097,6 +1097,7 @@ body[data-mode="explore"] .tip {
   }
   #library {
     order: 2;
+    position: relative;
     padding-top: 10px;
     border-right: 0;
   }
@@ -1134,7 +1135,30 @@ body[data-mode="explore"] .tip {
     font-size: 10px;
   }
   #library > .row:first-child {
+    position: absolute;
+    top: 9px;
+    right: 12px;
+    margin: 0;
+  }
+  #library h2 {
     display: none;
+  }
+  #library #search {
+    order: 1;
+    margin: 0 12px 8px;
+    font-size: 16px;
+  }
+  #library #list {
+    order: 2;
+    scroll-snap-type: x proximity;
+  }
+  #library .item {
+    scroll-snap-align: center;
+    flex: 0 0 166px;
+  }
+  #searchBtn[aria-expanded="true"] {
+    color: var(--green);
+    background: #24321b;
   }
   #library > #filters {
     margin: 0 12px 8px;
@@ -1142,7 +1166,7 @@ body[data-mode="explore"] .tip {
     gap: 8px;
   }
   #filters button {
-    padding: 7px 14px;
+    padding: 9px clamp(8px, 2.5vw, 14px);
   }
   .libraryFooter {
     display: none;

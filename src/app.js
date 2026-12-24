@@ -233,11 +233,17 @@ all("#filters button").forEach(
     (b.onclick = () => {
       filter = b.textContent;
       $("list").scrollTop = 0;
+      $("list").scrollLeft = 0;
       list();
     }),
 );
 on("searchBtn", () => {
   $("search").hidden = !$("search").hidden;
+  $("searchBtn").setAttribute("aria-expanded", !$("search").hidden);
+  $("searchBtn").setAttribute(
+    "aria-label",
+    $("search").hidden ? "Search movements" : "Close search",
+  );
   if ($("search").hidden) {
     $("search").value = "";
     list();
@@ -1075,17 +1081,18 @@ function credits(duo = false) {
 }
 on("sources", () => credits());
 const site = window.setupKinoraSite?.(dialog);
-function showChecker(id, fromSession = false) {
+function showChecker(id, fromSession = false, showcase = false) {
   const exercise = byId(id)?.id || "squat";
   // Navigate into a fresh document when hosted. This page never initialises analytics.
   if (site && !site.cameraOnly) {
     if (fromSession)
       window.open("./?form=" + exercise, "_blank", "noopener,noreferrer");
-    else location.assign("./?form=" + exercise);
+    else location.assign("./?form=" + exercise + (showcase ? "&replay" : ""));
     return;
   }
   dispose = openChecker({
     id: exercise,
+    showcase,
     studio,
     dialog,
     redraw: () => {
@@ -1094,6 +1101,7 @@ function showChecker(id, fromSession = false) {
   });
 }
 on("formCheck", () => showChecker(clip.id));
+on("showReplay", () => showChecker("squat", false, true));
 on("tour", () => $("guide").click());
 function showComparison() {
   saved = byId("squat");
@@ -1170,7 +1178,11 @@ on("guide", () => {
       (b.onclick = () => {
         $("dialog").close();
         const task = b.dataset.go;
-        if (["analyse", "session", "formCheck", "dayLink"].includes(task))
+        if (
+          ["analyse", "session", "formCheck", "dayLink", "showReplay"].includes(
+            task,
+          )
+        )
           $(task).click();
         else change(task);
       }),
@@ -1199,7 +1211,11 @@ try {
     planDay();
   else if (form !== null || destination === "form") {
     if (byId(form)) selectClip(byId(form));
-    showChecker(form);
+    showChecker(
+      form,
+      false,
+      new URLSearchParams(location.search).has("replay"),
+    );
     if (site?.cameraOnly)
       $("dialog").addEventListener(
         "close",

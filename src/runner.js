@@ -123,6 +123,7 @@ export function dayRunner({
     head.classList.add("timed-form");
     head.insertBefore(panel, $("close"));
     $("fcExercise").disabled = true;
+    $("fc").addEventListener("review", pause);
     $("sessionPause").onclick = toggle;
     $("sessionReturn").onclick = () => $("dialog").close();
     $("dialog").addEventListener(

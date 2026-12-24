@@ -264,14 +264,14 @@ export function cueCard(m) {
 }
 export const instructions = {
   explore:
-    "Teach movement in 3D. Compare technique, see what a camera misses and coach a session.",
+    "Explore 30 movements in 3D, compare angles and coach a set.",
   compare:
     "Pick two movements and press Play to compare how the same joint moves in each.",
   lab: "Turn the camera around one squat to see why a video can give a misleading angle.",
   quiz: "Read the moving skeleton and guess the sport before checking the model’s answer.",
 };
 export const guideHTML =
-  `<section class="proof">
+  `<button class="tour launch-replay" data-go="showReplay"><span><strong>Form replay · Watch the demo</strong>See a short squat beside a full rep. Inspect the turn, scrub the joint trace and save an annotated still. No camera required.</span><i data-i="ArrowRight"></i></button><section class="proof">
 <b class="eyebrow">A 30-second experiment</b>
 <h3>One squat. Two very different readings.</h3>
 <p>Would you correct this athlete’s knee bend? Both images show the exact same instant. Only the camera moved.</p>
@@ -315,7 +315,7 @@ export const guideHTML =
     [
       "formCheck",
       "Live form check",
-      "Choose an exercise and check three joint angles against a demo or a trainer’s target. Try a sample rep without a camera. Grey means tracking is uncertain.",
+      "Check three angles across 14 movements. Watch the turn, then tap Review to see flagged moments. Choose joints only to leave camera images out of the replay.",
     ],
     [
       "analyse",

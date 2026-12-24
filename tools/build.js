@@ -56,10 +56,12 @@ const parts = {
     .map((f) => f + "\n" + read(f))
     .join("\n\n")
     .replace(/<\/script/gi, "<\\/script"),
-  STYLE: (read("src/style.css") + "\n" + read("src/day.css")).replace(
-    "@@FONT@@",
-    () => b64(font + "files/plus-jakarta-sans-latin-wght-normal.woff2"),
-  ),
+  STYLE: ["style", "day", "replay"]
+    .map((name) => read("src/" + name + ".css"))
+    .join("\n")
+    .replace("@@FONT@@", () =>
+      b64(font + "files/plus-jakarta-sans-latin-wght-normal.woff2"),
+    ),
   LOADER: b64(mp + "wasm/vision_wasm_internal.js"),
   WASM: b64(mp + "wasm/vision_wasm_internal.wasm"),
   TASK: b64("assets/pose.task"),

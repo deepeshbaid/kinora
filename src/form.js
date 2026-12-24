@@ -192,7 +192,8 @@ export class FormTracker {
     this.lastRep = null;
   }
   read(p, now) {
-    if (this.lastTime !== null && now - this.lastTime > 500) this.reset();
+    const interrupted = this.lastTime !== null && now - this.lastTime > 500;
+    if (interrupted) this.reset();
     const dt = this.lastTime === null ? 100 : Math.max(1, now - this.lastTime);
     this.lastTime = now;
     const raw = this.m.metrics.map((k) => measure(p, k));
@@ -219,17 +220,21 @@ export class FormTracker {
       this.holdSince = now;
       this.lastRep = null;
     }
+    let peakChanged = false,
+      completed = false;
     if (this.active) {
       if (Math.abs(values[0] - this.holdAngle) > 3) {
         this.holdAngle = values[0];
         this.holdSince = now;
       }
-      if (travel >= this.peak) {
+      if (travel > this.peak) {
+        peakChanged = true;
         this.peak = travel;
         this.depth = values[0];
       }
       this.turn = this.peak - travel > Math.min(10, span * 0.15);
       if (this.turn && home) {
+        completed = true;
         this.reps++;
         this.lastRep = {
           angle: Math.round(this.depth),
@@ -259,11 +264,16 @@ export class FormTracker {
             ? current - this.goal
             : this.lastRep
               ? this.lastRep.delta
-              : Math.max(0, Math.round(travel - span), Math.round(-travel));
+              : travel > span
+                ? current - this.goal
+                : travel < 0
+                  ? current - Math.round(start)
+                  : 0;
       const gap = Math.abs(delta) - tol;
       return {
         key,
         current,
+        center: Math.round(center),
         range,
         delta,
         level: gap <= 0 ? 0 : gap <= 12 ? 1 : 2,
@@ -330,6 +340,12 @@ export class FormTracker {
       rows,
       level,
       phase,
+      interrupted,
+      completed,
+      peakChanged,
+      active: this.active,
+      returning: this.active && this.turn,
+      focus: rows.indexOf(worst),
       cue,
       reps: this.reps,
       progress: clamp(progress),
